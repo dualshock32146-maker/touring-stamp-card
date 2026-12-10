@@ -71,6 +71,7 @@ nav button[aria-current=true]{color:var(--acc)}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--paper);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #0003;padding:10px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;max-height:88vh;overflow:auto}
 .sheet.on{transform:none}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.sheetx{position:sticky;top:0;float:right;margin:-4px -6px 0 8px;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;z-index:1}
 .cat{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:4px;padding:1px 8px}
 .sheet h2{font:900 22px/1.25 "Zen Old Mincho",serif;margin:6px 0 2px}
 .meta{color:var(--sub);font-size:13px}
@@ -284,7 +285,7 @@ ol.stops{list-style:none;margin:0;padding:0}
       </section>
       <section class="rpane" id="p-spots">
         <div class="chips" id="cats"></div>
-        <input type="search" id="rq" placeholder="名前・キーワードで絞り込み" autocomplete="off">
+        <div style="display:flex;gap:6px"><select id="rPref" aria-label="都県" style="flex:0 0 7.5em"></select><input type="search" id="rq" placeholder="名前・キーワードで絞り込み" autocomplete="off"></div>
         <p class="note" id="rSortNote"></p>
         <div id="grid" style="margin-top:10px"></div>
       </section>
@@ -339,7 +340,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 </nav>
 </div>
 
-<div class="sheet" id="sheet" role="dialog" aria-modal="false"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="false"><div class="grab"></div><button class="sheetx" id="sheetX" aria-label="閉じる">×</button><div id="sheetBody"></div></div>
 <div class="stampfx" id="fx"></div>
 <div class="toast" id="toast"></div>
 <div class="dlg" id="dlg"><div><p id="dlgMsg"></p><div class="row"><button class="btn ghost" id="dlgNo">やめる</button><button class="btn pri" id="dlgYes">削除する</button></div></div></div>
@@ -518,6 +519,8 @@ async function loadWx(s){
 /* ---- シート ---- */
 const sheet=$('#sheet'),body=$('#sheetBody');let cur=null,pendingPhoto=null;
 function closeSheet(){sheet.classList.remove('on');cur=null;highlight(null)}
+$('#sheetX').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
 function openSpot(id){
   const s=byId[id];cur=id;pendingPhoto=null;highlight(s);const v=visits.get(id),cat=CAT[s.c];
   const nav=`https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}&travelmode=driving`;
@@ -618,7 +621,7 @@ function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle(
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 
 /* ルート設計（js/route.js）と共有する */
-window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,getPos,norm,go};
+window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,getPos,norm,go,closeSheet,PREFS};
 openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 }

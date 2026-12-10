@@ -162,8 +162,9 @@ async function tomtom(points, hw) {
 }
 
 /* ---------- map ---------- */
-const map = L.map('rmap', { zoomControl: true, preferCanvas: true }).setView([35.9, 139.5], 8);
+// レンダラーは1つに統一する（canvasが2枚重なると下側の点にカーソル・タップが届かない）
 const rend = L.canvas({ tolerance: 10, padding: .3 });
+const map = L.map('rmap', { zoomControl: true, renderer: rend }).setView([35.9, 139.5], 8);
 const GSI = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>';
 const BASES = {
   pale: ['https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', GSI, 18],
@@ -188,7 +189,7 @@ function drawSpots() {
   spotLayer.clearLayers();
   const inR = inRoute();
   ALLKEYS.forEach(k => {
-    if (inR.has(k)) return; const c = cand(k);
+    if (inR.has(k)) return; const c = cand(k); if (!passF(c)) return;
     const g = c.t === 'g';
     L.circleMarker([c.lat, c.lng], { renderer: rend, radius: g ? 6 : 5, color: g ? (c.got ? '#fff' : c.color) : '#fff', weight: g ? 2.5 : 1.5, fillColor: g && !c.got ? '#fff' : c.color, fillOpacity: 1 })
       .bindPopup(() => popupHtml(cand(k))).bindTooltip(c.name, { direction: 'top', offset: [0, -6] }).addTo(spotLayer);
@@ -208,6 +209,7 @@ const pin = (p, label, cls) => L.marker([p.lat, p.lng], { icon: L.divIcon({ clas
 let pickMode = false, pickStart = false;
 $('rPick').onclick = () => { pickMode = !pickMode; pickStart = false; $('rPick').setAttribute('aria-pressed', pickMode); map.getContainer().style.cursor = pickMode ? 'crosshair' : ''; if (pickMode) status('地図をタップすると、その地点を行程に追加します'); else status(''); };
 map.on('click', e => {
+  G.closeSheet();
   if (pickStart) { st.custom = { name: '地図で選んだ出発地', lat: e.latlng.lat, lng: e.latlng.lng }; st.start = 'custom'; pickStart = false; map.getContainer().style.cursor = ''; status(''); fillStart(); changed(); return; }
   if (!pickMode) return;
   snap(); const n = st.items.filter(i => i.t === 'pt').length + 1;
@@ -482,7 +484,9 @@ $('rTrafficInfo').onclick = () => {
 };
 
 /* ---------- candidate list ---------- */
-let catF = new Set(['m', 'd', 'f', 'sight']), onlyNew = false, q = '';
+let catF = new Set(['m', 'd', 'f', 'sight']), onlyNew = false, q = '', prefF = '';
+// 候補の絞り込み（地図の点と一覧で共通）。都内の名所はすべて東京都
+const passF = c => catF.has(c.t === 'g' ? c.cat : 'sight') && (!onlyNew || (c.t === 'g' && !c.got)) && (!prefF || (c.t === 'g' ? G.byId[c.id].p : '東京都') === prefF);
 function routeSamples() {
   const rd = routeData; if (!rd) return null;
   const all = rd.legs.filter(Boolean).flatMap(l => l.coords); if (!all.length) return null;
@@ -492,7 +496,7 @@ function routeSamples() {
 }
 function renderSpotList() {
   const inR = inRoute(), qq = G.norm(q.trim()), samp = routeSamples(), s0 = startNode();
-  let list = ALLKEYS.map(cand).filter(c => catF.has(c.t === 'g' ? c.cat : 'sight') && (!onlyNew || (c.t === 'g' && !c.got)));
+  let list = ALLKEYS.map(cand).filter(passF);
   if (qq) list = list.filter(c => { const g = c.t === 'g' ? G.byId[c.id] : null; return G.norm(c.name + c.note + c.photo + (g ? g.y || '' : '')).includes(qq); });
   list.forEach(c => { c.d = samp ? samp.reduce((m, p) => Math.min(m, hav(p, c)), 1e9) : hav(s0, c); });
   list.sort((a, b) => a.d - b.d);
@@ -513,7 +517,12 @@ $('cats').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f;
   if (f === 'new') { onlyNew = !onlyNew; b.setAttribute('aria-pressed', onlyNew); }
   else { catF.has(f) ? catF.delete(f) : catF.add(f); b.setAttribute('aria-pressed', catF.has(f)); }
-  renderSpotList();
+  drawSpots(); renderSpotList();
+};
+$('rPref').innerHTML = '<option value="">全都県</option>' + G.PREFS.map(p => `<option>${p}</option>`).join('');
+$('rPref').onchange = e => {
+  prefF = e.target.value; drawSpots(); renderSpotList();
+  if (prefF) { const pts = ALLKEYS.map(cand).filter(passF).map(c => [c.lat, c.lng]); if (pts.length) map.fitBounds(pts, { padding: [30, 30] }); }
 };
 $('rq').oninput = e => { q = e.target.value; renderSpotList(); };
 $('grid').onclick = e => {
@@ -744,7 +753,8 @@ window.ROUTE = {
   toggle: id => toggle('g:' + id),
   show() { visible = true; setTimeout(() => { map.invalidateSize(); if (dirty) calc(); }, 0); },
   hide() { visible = false; },
-  refresh() { renderStatic(); if (routeData) renderRoute(); }
+  refresh() { renderStatic(); if (routeData) renderRoute(); },
+  map
 };
 renderStatic();
 if (!ttKey) status('');
