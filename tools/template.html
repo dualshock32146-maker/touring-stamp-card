@@ -207,7 +207,8 @@ ol.stops{list-style:none;margin:0;padding:0}
 .cand ol{margin:0 0 10px;padding-left:20px;font-size:14px}
 .cand .btn{flex:1 1 120px}
 .cand.pv{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-#aMoods,#cats{flex-wrap:wrap;margin:6px 0 10px}
+#aMoods,#cats,#rPref{flex-wrap:wrap;margin:6px 0 10px}
+#rPref .chip{min-height:36px;padding:4px 11px}
 .sh{border:1.5px solid #2b6fd6;border-radius:12px;padding:12px;margin-top:10px;display:none}.sh.on{display:block}
 .rpin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#b8322a;color:#fff;font:700 12px "Noto Sans JP",sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 .rpin.s span{border-radius:6px;background:#24211d}.rpin.h span{border-radius:6px;background:#2b6fd6;font-size:10px}
@@ -287,7 +288,7 @@ ol.stops{list-style:none;margin:0;padding:0}
       </section>
       <section class="rpane" id="p-spots">
         <div class="chips" id="cats"></div>
-        <div style="display:flex;gap:6px"><select id="rPref" aria-label="都県" style="flex:0 0 7.5em"></select><input type="search" id="rq" placeholder="名前・キーワードで絞り込み" autocomplete="off"></div>
+        <div class="chips" id="rPref" role="group" aria-label="都県（複数選択可）"></div><input type="search" id="rq" placeholder="名前・キーワードで絞り込み" autocomplete="off">
         <p class="note" id="rSortNote"></p>
         <div id="grid" style="margin-top:10px"></div>
       </section>

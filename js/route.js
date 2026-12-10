@@ -484,9 +484,9 @@ $('rTrafficInfo').onclick = () => {
 };
 
 /* ---------- candidate list ---------- */
-let catF = new Set(['m', 'd', 'f', 'sight']), onlyNew = false, q = '', prefF = '';
+let catF = new Set(['m', 'd', 'f', 'sight']), onlyNew = false, q = '', prefF = new Set();  // prefF が空なら全都県
 // 候補の絞り込み（地図の点と一覧で共通）。都内の名所はすべて東京都
-const passF = c => catF.has(c.t === 'g' ? c.cat : 'sight') && (!onlyNew || (c.t === 'g' && !c.got)) && (!prefF || (c.t === 'g' ? G.byId[c.id].p : '東京都') === prefF);
+const passF = c => catF.has(c.t === 'g' ? c.cat : 'sight') && (!onlyNew || (c.t === 'g' && !c.got)) && (!prefF.size || prefF.has(c.t === 'g' ? G.byId[c.id].p : '東京都'));
 function routeSamples() {
   const rd = routeData; if (!rd) return null;
   const all = rd.legs.filter(Boolean).flatMap(l => l.coords); if (!all.length) return null;
@@ -519,10 +519,14 @@ $('cats').onclick = e => {
   else { catF.has(f) ? catF.delete(f) : catF.add(f); b.setAttribute('aria-pressed', catF.has(f)); }
   drawSpots(); renderSpotList();
 };
-$('rPref').innerHTML = '<option value="">全都県</option>' + G.PREFS.map(p => `<option>${p}</option>`).join('');
-$('rPref').onchange = e => {
-  prefF = e.target.value; drawSpots(); renderSpotList();
-  if (prefF) { const pts = ALLKEYS.map(cand).filter(passF).map(c => [c.lat, c.lng]); if (pts.length) map.fitBounds(pts, { padding: [30, 30] }); }
+// 都県は複数選べる。何も選ばないと全都県
+function drawPrefs() { $('rPref').innerHTML = `<button class="chip" data-p="" aria-pressed="${!prefF.size}">全都県</button>` + G.PREFS.map(p => `<button class="chip" data-p="${p}" aria-pressed="${prefF.has(p)}">${p.replace(/[都県]$/, '')}</button>`).join(''); }
+drawPrefs();
+$('rPref').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p;
+  if (!p) prefF.clear(); else prefF.has(p) ? prefF.delete(p) : prefF.add(p);
+  drawPrefs(); drawSpots(); renderSpotList();
+  if (prefF.size) { const pts = ALLKEYS.map(cand).filter(passF).map(c => [c.lat, c.lng]); if (pts.length) map.fitBounds(pts, { padding: [30, 30] }); }
 };
 $('rq').oninput = e => { q = e.target.value; renderSpotList(); };
 $('grid').onclick = e => {
