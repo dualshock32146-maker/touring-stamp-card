@@ -175,11 +175,7 @@ let baseLayer = null, trafficLayer = null;
 function setBase(k) { if (baseLayer) map.removeLayer(baseLayer); const b = BASES[k] || BASES.pale; baseLayer = L.tileLayer(b[0], { attribution: b[1], maxNativeZoom: b[2], maxZoom: 19 }).addTo(map); }
 setBase(st.base);
 // 雨雲レーダー（地図タブと同じ気象庁ナウキャスト）
-const radar = L.tileLayer('', { opacity: .6, maxNativeZoom: 10, minNativeZoom: 4, maxZoom: 19, zIndex: 5, attribution: '雨雲：<a href="https://www.jma.go.jp/bosai/nowc/" target="_blank">気象庁</a>' });
-let radarTimer = null;
-async function radarUpdate() { try { const r = await G.radarLatest(); radar.setUrl(r.url); $('rRadar').textContent = r.label; $('rRadar').hidden = false; } catch (e) { G.toast('雨雲レーダーを取得できませんでした'); } }
-radar.on('add', () => { radarUpdate(); radarTimer = setInterval(radarUpdate, 5 * 60e3); });
-radar.on('remove', () => { clearInterval(radarTimer); $('rRadar').hidden = true; });
+const radar = G.radarLayer($('rRadar'));
 const spotLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map), rampLayer = L.layerGroup(), osmLayer = L.layerGroup().addTo(map), sigLayer = L.layerGroup().addTo(map);
 L.control.layers(null, { '雨雲レーダー': radar, '候補地（道の駅・ダム・牧場など）': spotLayer, '信号': sigLayer }, { position: 'topright' }).addTo(map);
 let osmSpots = {};
@@ -678,17 +674,60 @@ $('aGo').onclick = () => {
     if (cands.some(c => { const inter = c.route.filter(x => set.has(x.key)).length; return inter / Math.min(c.route.length, r.route.length) >= .5; })) continue;
     cands.push(r); if (cands.length >= 3) break;
   }
+  clearPreview();
   if (!cands.length) { $('aOut').innerHTML = `<p class="empty">${esc(s.name)}発で${budget / 60}時間に収まる組み合わせが見つかりませんでした。時間を延ばすか、出発地や雰囲気を変えてみてください。</p>`; return; }
   $('aOut').innerHTML = cands.map((c, i) => {
     const far = c.route.reduce((m, x) => hav(s, x) > hav(s, m) ? x : m, c.route[0]);
     const tags = [...new Set(c.route.flatMap(x => x.mood))].filter(m => !moods.length || moods.includes(m)).map(m => ALLMOODS[m]).join('／');
     let km = 0, hw = false, cur = s; [...c.route, s].forEach(x => { const e = estLeg(cur, x); km += e.km; hw = hw || e.hw; cur = x; });
     const ng = c.route.filter(x => x.t === 'g' && !x.got).length;
-    return `<div class="cand"><h4>案${i + 1}：${esc(far.name.replace(/（.*）/, ''))}まで</h4><div class="m">約${Math.round(km)}km・約${fmt(c.tt)}（推定）${hw ? '・一部高速' : ''}${ng ? `・未獲得の御朱印${ng}か所` : ''}${tags ? '・' + esc(tags) : ''}</div><ol>${c.route.map(x => `<li><i class="dot" style="background:${x.color}"></i>${esc(x.name)}${x.photo ? ' 📷' : ''}${x.got ? ' <small>獲得済</small>' : ''}</li>`).join('')}</ol><button class="btn pri" data-c="${i}">このルートにする</button></div>`;
-  }).join('') + '<p class="note">直線距離からの推定です。「このルートにする」を押すと実際の道路で計算し直します。</p>';
+    return `<div class="cand" data-i="${i}"><h4>案${i + 1}：${esc(far.name.replace(/（.*）/, ''))}まで</h4><div class="m"><span data-km="${i}">約${Math.round(km)}km</span>・約${fmt(c.tt)}（推定）${hw ? '・一部高速' : ''}${ng ? `・未獲得の御朱印${ng}か所` : ''}${tags ? '・' + esc(tags) : ''}</div><ol>${c.route.map(x => `<li><i class="dot" style="background:${x.color}"></i>${esc(x.name)}${x.photo ? ' 📷' : ''}${x.got ? ' <small>獲得済</small>' : ''}</li>`).join('')}</ol><div class="row" style="margin-top:0"><button class="btn ghost" data-p="${i}">地図で見る</button><button class="btn pri" data-c="${i}">このルートにする</button></div></div>`;
+  }).join('') + '<p class="note">直線距離からの推定です。案にカーソルを合わせる（スマホでは「地図で見る」）と地図にルートが出ます。「このルートにする」を押すと実際の道路で計算し直します。</p>';
 };
+/* 案のプレビュー：まず直線で結び、続けて実際の道路の形に置き換える */
+const previewLayer = L.layerGroup();
+let pvIdx = -1, pvTok = 0;
+function candLegs(c) { const s = startNode(), pts = [s, ...c.route, s], legs = []; for (let k = 1; k < pts.length; k++) legs.push({ a: pts[k - 1], b: pts[k], hw: estLeg(pts[k - 1], pts[k]).hw }); return legs; }
+function drawPreview(c, i) {
+  previewLayer.clearLayers();
+  const s = startNode(), lines = c.geo || [{ coords: [s, ...c.route, s].map(p => [p.lat, p.lng]), hw: false, rough: true }];
+  lines.forEach(l => { L.polyline(l.coords, { color: '#fff', weight: 9, opacity: .9, interactive: false }).addTo(previewLayer); L.polyline(l.coords, { color: l.hw ? '#2b6fd6' : '#d2452f', weight: 5, dashArray: l.rough ? '8 8' : null, interactive: false }).addTo(previewLayer); });
+  pin(s, 'S', 's').addTo(previewLayer);
+  c.route.forEach((p, k) => pin(p, String(k + 1)).addTo(previewLayer));
+  document.querySelectorAll('#aOut .cand').forEach(el => el.classList.toggle('pv', +el.dataset.i === i));
+}
+async function preview(i, scroll) {
+  const c = cands[i]; if (!c) return;
+  if (pvIdx !== i) {
+    pvIdx = i; const tok = ++pvTok;
+    map.removeLayer(routeLayer); map.removeLayer(pinLayer); previewLayer.addTo(map);
+    drawPreview(c, i);
+    map.fitBounds([startNode(), ...c.route].map(p => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 13 });
+    if (!c.geo) {
+      try {
+        const legs = candLegs(c), groups = [];
+        legs.forEach(l => { const g = groups[groups.length - 1]; if (g && g.hw === l.hw) g.legs.push(l); else groups.push({ hw: l.hw, legs: [l] }); });
+        const geo = []; let km = 0;
+        for (const g of groups) { const res = await valhalla([g.legs[0].a, ...g.legs.map(l => l.b)], g.hw); res.forEach(r => { geo.push({ coords: r.coords, hw: g.hw }); km += r.km; }); }
+        c.geo = geo; c.km = km;
+      } catch (e) { }
+      if (tok === pvTok && pvIdx === i) drawPreview(c, i);
+    }
+    const el = document.querySelector(`#aOut [data-km="${i}"]`); if (el && c.km) el.textContent = `実際の道路で約${Math.round(c.km)}km`;
+  }
+  if (scroll) $('rmap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function clearPreview() {
+  if (pvIdx < 0) return; pvIdx = -1; pvTok++;
+  map.removeLayer(previewLayer); previewLayer.clearLayers(); routeLayer.addTo(map); pinLayer.addTo(map);
+  document.querySelectorAll('#aOut .cand.pv').forEach(el => el.classList.remove('pv'));
+}
+const canHover = matchMedia('(hover: hover)').matches;
+$('aOut').addEventListener('mouseover', e => { if (!canHover) return; const c = e.target.closest('.cand'); if (c) preview(+c.dataset.i); });
+$('aOut').addEventListener('mouseleave', () => { if (canHover) clearPreview(); });
 $('aOut').onclick = e => {
-  const b = e.target.closest('button[data-c]'); if (!b) return; snap();
+  const p = e.target.closest('button[data-p]'); if (p) { preview(+p.dataset.p, true); return; }
+  const b = e.target.closest('button[data-c]'); if (!b) return; clearPreview(); snap();
   const r = cands[+b.dataset.c].route, s = startNode(); let cur = s;
   st.items = r.map(c => { const it = { t: c.t, id: c.id, stay: c.stay, hw: estLeg(cur, c).hw }; cur = c; return it; });
   st.backHw = estLeg(cur, s).hw;
@@ -696,7 +735,7 @@ $('aOut').onclick = e => {
 };
 
 /* ---------- sub tabs ---------- */
-function showTab(t) { document.querySelectorAll('#rtabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t)); document.querySelectorAll('.rpane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t)); }
+function showTab(t) { if (t !== 'auto') clearPreview(); document.querySelectorAll('#rtabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t)); document.querySelectorAll('.rpane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t)); }
 $('rtabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); };
 
 /* ---------- 本体との連携 ---------- */
