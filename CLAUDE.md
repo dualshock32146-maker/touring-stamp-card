@@ -43,4 +43,4 @@ python3 tools/build_html.py
 - 地図: 標準はOpenStreetMapタイル、切替で地理院（標準/淡色/航空写真）。Googleマップのタイルは規約上使わない
 - 利用者はスマホ中心。タップ領域は大きめに、文言は日本語
 - ルート設計: 経路はValhalla（FOSSGIS公開サーバー、motorcycle）。区間ごとに下道／高速を切替、首都高は出入口指定。信号の数はOverpass。各地点の到着時刻の天気はOpen-Meteo（地図タブと同じ getWx、7日先まで）。渋滞はTomTomキー（任意・端末保存 `goshuin-tomtom`）があれば所要時間に反映、なければ外部サイトへの導線。行程と保存ルートは localStorage `goshuin-route`（旧アプリの `ttr.v1` があれば初回に引き継ぐ）
-- 雨雲レーダー: 気象庁 jmatile。3時間前〜現在（ナウキャスト実況 N1、15分刻み）→1時間先（ナウキャスト予報 N2）→約15時間先（降水短時間予報 rasrf、immed→none の順）を時刻スライダー・再生で追う。`radarLayer()` を地図タブと旅程タブで共用
+- 雨雲レーダー: 気象庁 jmatile。現在（ナウキャスト実況 N1 の最新のみ。過去は不要とのことで出さない）→1時間先（ナウキャスト予報 N2）→約15時間先（降水短時間予報 rasrf、immed→none の順）を時刻スライダー・再生で追う。`radarLayer()` を地図タブと旅程タブで共用
