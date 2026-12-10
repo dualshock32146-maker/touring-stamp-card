@@ -121,6 +121,22 @@ textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius
 .dlg{position:fixed;inset:0;z-index:1300;background:#0006;display:none;place-items:center;padding:20px}
 .dlg.on{display:grid}
 .dlg>div{background:var(--paper);border-radius:14px;padding:18px;max-width:360px;width:100%}
+/* 渋滞・天気 */
+.fab.tr{bottom:74px;width:auto;border-radius:999px;padding:0 14px;gap:4px;font-weight:700;font-size:13px;display:flex;align-items:center}
+.radar{position:absolute;left:10px;bottom:28px;z-index:450;background:var(--paper);border-radius:999px;box-shadow:0 2px 8px #0003;padding:6px 12px;font-size:12px;display:none}
+.radar.on{display:block}
+.wx{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.wx h4{margin:0 0 6px;font-size:13px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.wx h4 span{font-weight:400}
+.wxh{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(52px,1fr);gap:4px;overflow-x:auto;text-align:center;font-size:12px;scrollbar-width:none}
+.wxh div{padding:4px 0;border-radius:8px}
+.wxh b{display:block;font:900 18px/1.3 "Zen Old Mincho",serif}
+.wxh .rain{background:color-mix(in srgb,var(--d) 14%,transparent)}
+.wxh small{display:block;color:var(--sub)}
+.wxd{margin-top:8px;font-size:13px}
+.wxw{margin-top:6px;font-size:13px;font-weight:700;color:var(--acc)}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:8px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.links a span{font-size:12px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -138,7 +154,7 @@ textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius
   <div class="sres" id="sres" role="listbox" aria-label="検索結果"></div>
 </header>
 <main>
-  <section class="view on" id="v-map"><div id="map"></div><button class="fab" id="locate" aria-label="現在地"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></section>
+  <section class="view on" id="v-map"><div id="map"></div><button class="fab" id="locate" aria-label="現在地"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="fab tr" id="traffic" aria-label="この辺りの渋滞情報">渋滞</button><div class="radar" id="radarTime"></div></section>
   <section class="view" id="v-book"><div class="wrap">
     <h3>御朱印帳</h3><p class="lead" id="bookLead"></p>
     <div class="seg" id="bookSeg"></div>
@@ -152,7 +168,7 @@ textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius
       <h3 style="font-size:16px">記録のバックアップ</h3>
       <p class="lead">記録はこの端末のブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください（写真も含みます）。</p>
       <div class="row"><button class="btn" id="exp">書き出す</button><label class="btn ghost">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div>
-      <p class="lead" style="margin-top:14px">地図：地理院タイル／データ：道の駅は国土数値情報（2018年）。ダムは国交省「ダムカード配布場所一覧」（2026年1月時点）に載る見学可能なもの。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
+      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）。ダムは国交省「ダムカード配布場所一覧」（2026年1月時点）に載る見学可能なもの。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
     </div>
   </div></section>
 </main>
@@ -222,7 +238,19 @@ const BASE={
  '航空写真':L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>'})};
 let baseName='標準（OSM）';try{const b=localStorage.getItem('goshuin-base');if(b&&BASE[b])baseName=b}catch(e){}
 BASE[baseName].addTo(map);
-L.control.layers(BASE,null,{position:'topright'}).addTo(map);
+/* 雨雲レーダー（気象庁 高解像度降水ナウキャスト）。最新時刻を targetTimes から取る */
+const radar=L.tileLayer('',{opacity:.65,maxNativeZoom:10,minNativeZoom:4,maxZoom:19,zIndex:5,attribution:'雨雲：<a href="https://www.jma.go.jp/bosai/nowc/" target="_blank">気象庁</a>'});
+let radarTimer=null;
+async function radarUpdate(){
+  try{const r=await fetch('https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N1.json',{cache:'no-store'});const a=await r.json();
+    const t=a.map(x=>x.basetime).sort().pop();radar.setUrl(`https://www.jma.go.jp/bosai/jmatile/data/nowc/${t}/none/${t}/surf/hrpns/{z}/{x}/{y}.png`);
+    const d=new Date(Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12)));
+    const e=$('#radarTime');e.textContent=`雨雲 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} 時点`;e.classList.add('on')
+  }catch(e){toast('雨雲レーダーを取得できませんでした')}}
+radar.on('add',()=>{radarUpdate();radarTimer=setInterval(radarUpdate,5*60e3);try{localStorage.setItem('goshuin-radar','1')}catch(_){}});
+radar.on('remove',()=>{clearInterval(radarTimer);$('#radarTime').classList.remove('on');try{localStorage.removeItem('goshuin-radar')}catch(_){}});
+L.control.layers(BASE,{'雨雲レーダー':radar},{position:'topright'}).addTo(map);
+try{if(localStorage.getItem('goshuin-radar'))radar.addTo(map)}catch(e){}
 map.on('baselayerchange',e=>{try{localStorage.setItem('goshuin-base',e.name)}catch(_){}});
 const layer=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map);let sel=null;let meMarker=null,mePos=null;
 const filt={cats:new Set(['m','d','f']),onlyNew:false,pref:''};
@@ -255,6 +283,42 @@ $('#locate').addEventListener('click',async()=>{try{const c=await getPos();mePos
   else meMarker.setLatLng([c.latitude,c.longitude]);map.setView([c.latitude,c.longitude],Math.max(map.getZoom(),11))}catch(e){toast(e.message)}});
 map.on('click',()=>closeSheet());
 
+/* ---- 渋滞 ----
+   渋滞のリアルタイムデータは無償で地図に重ねられるものが無く、Googleのタイルは規約上使えないため、
+   外部サイト（Googleマップの交通状況表示・JARTIC・ドラとら）を開く */
+const gTraffic=(la,lo,z)=>`https://www.google.com/maps/@?api=1&map_action=map&center=${la.toFixed(5)},${lo.toFixed(5)}&zoom=${z}&layer=traffic`;
+$('#traffic').addEventListener('click',()=>{const c=mePos?{lat:mePos.latitude,lng:mePos.longitude}:map.getCenter();
+  cur=null;highlight(null);
+  body.innerHTML=`<h2>渋滞情報</h2><div class="meta">${mePos?'現在地':'地図の中心'}付近の交通状況を外部サイトで開きます</div>
+  <div class="links" style="margin-top:8px">
+  <a href="${gTraffic(c.lat,c.lng,Math.min(Math.max(map.getZoom(),11),15))}" target="_blank" rel="noopener"><b>Googleマップ</b><span>一般道・高速の混雑を色で表示 ›</span></a>
+  <a href="https://www.jartic.or.jp/" target="_blank" rel="noopener"><b>JARTIC 日本道路交通情報センター</b><span>渋滞・規制・通行止め ›</span></a>
+  <a href="https://www.drivetraffic.jp/" target="_blank" rel="noopener"><b>ドラとら（NEXCO東日本）</b><span>高速道路の渋滞・規制 ›</span></a>
+  <a href="https://www.c-ihighway.jp/" target="_blank" rel="noopener"><b>アイハイウェイ（NEXCO中日本）</b><span>東名・中央道など ›</span></a>
+  </div>`;sheet.classList.add('on')});
+
+/* ---- 天気（Open-Meteo、キー不要。同じ地点は30分キャッシュ） ---- */
+const WX=c=>c==null?'－':c<=1?'晴':c<=3?'曇':c<=48?'霧':c<=57?'霧雨':c<=67?'雨':c<=77?'雪':c<=82?'雨':c<=86?'雪':'雷';
+const wxCache=new Map();
+async function getWx(la,lo){const k=la.toFixed(2)+','+lo.toFixed(2),h=wxCache.get(k);if(h&&Date.now()-h.t<30*60e3)return h.j;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(3)}&longitude=${lo.toFixed(3)}&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=3&wind_speed_unit=ms`;
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();wxCache.set(k,{t:Date.now(),j});return j}
+async function loadWx(s){
+  const el=()=>cur===s.id?$('#wx'):null;
+  try{const j=await getWx(s.la,s.lo);const e=el();if(!e)return;const H=j.hourly,D=j.daily;
+    const now=new Date(),key=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}T${String(now.getHours()).padStart(2,'0')}:00`;
+    let i0=H.time.indexOf(key);if(i0<0)i0=0;
+    const idx=[];for(let i=i0;i<Math.min(H.time.length,i0+13);i+=2)idx.push(i);
+    const cells=idx.map(i=>{const p=H.precipitation_probability[i];return `<div class="${p>=50?'rain':''}"><small>${i===i0?'今':+H.time[i].slice(11,13)+'時'}</small><b>${WX(H.weather_code[i])}</b>${Math.round(H.temperature_2m[i])}℃<small>${p??'－'}%</small><small>${Math.round(H.wind_speed_10m[i])}m/s</small></div>`}).join('');
+    const span=idx.length?idx[idx.length-1]:i0;
+    const maxP=Math.max(...H.precipitation_probability.slice(i0,span+1).map(x=>x??0)),maxG=Math.max(...H.wind_gusts_10m.slice(i0,span+1)),minT=Math.min(...H.temperature_2m.slice(i0,span+1));
+    const warn=[maxP>=50?`雨の可能性が高め（最大${maxP}%）。雨具を`:'',maxG>=12?`強風に注意（最大瞬間${Math.round(maxG)}m/s）`:'',minT<=3?`路面凍結に注意（最低${Math.round(minT)}℃）`:''].filter(Boolean);
+    const day=d=>`${WX(D.weather_code[d])} ${Math.round(D.temperature_2m_max[d])}/${Math.round(D.temperature_2m_min[d])}℃ 降水${D.precipitation_probability_max[d]??'－'}%`;
+    e.innerHTML=`<h4>この先12時間の天気<span>降水確率・風速</span></h4><div class="wxh">${cells}</div>
+    ${warn.length?`<div class="wxw">${warn.map(esc).join('<br>')}</div>`:''}
+    <div class="wxd">明日：${day(1)}<br>あさって：${day(2)}</div>`
+  }catch(err){const e=el();if(e)e.innerHTML='<h4>天気<span>取得できませんでした</span></h4>'}}
+
 /* ---- シート ---- */
 const sheet=$('#sheet'),body=$('#sheetBody');let cur=null,pendingPhoto=null;
 function closeSheet(){sheet.classList.remove('on');cur=null;highlight(null)}
@@ -269,8 +333,10 @@ function openSpot(id){
   ${v?`<div class="got"><div style="width:120px;flex:none">${stamp(s,v)}</div><div><b>${fmtDate(v.ts)} に獲得</b><div class="meta">${v.manual?'手動記録':'現地で記録（'+fmtD(v.dist)+'）'}</div>${v.memo?`<p style="margin:6px 0 0">${esc(v.memo)}</p>`:''}</div></div>${v.photo?'<img id="gotImg" alt="記録写真" style="width:100%;border-radius:10px;margin-top:12px">':''}
   <div class="row"><a class="btn ghost" href="${nav}" target="_blank" rel="noopener">ナビ</a><button class="btn ghost" id="del">記録を消す</button></div>`
   :`<div class="row"><button class="btn pri" id="check">御朱印をいただく</button><a class="btn" href="${nav}" target="_blank" rel="noopener">ナビで向かう</a>${s.u&&s.u.startsWith('https://')?`<a class="btn ghost" href="${esc(s.u)}" target="_blank" rel="noopener">公式情報</a>`:''}</div>
-  <div class="msg" id="msg"></div><div id="form"></div>`}`;
-  sheet.classList.add('on');
+  <div class="msg" id="msg"></div><div id="form"></div>`}
+  <div class="wx" id="wx"><h4>天気<span>読み込み中…</span></h4></div>
+  <div class="row"><a class="btn ghost" href="${gTraffic(s.la,s.lo,13)}" target="_blank" rel="noopener">周辺の渋滞を見る</a></div>`;
+  sheet.classList.add('on');loadWx(s);
   if(v&&v.photo){const u=URL.createObjectURL(v.photo);const im=$('#gotImg');im.onload=()=>URL.revokeObjectURL(u);im.src=u}
   $('#check')?.addEventListener('click',()=>checkIn(s));
   $('#del')?.addEventListener('click',()=>confirmDel(s));
