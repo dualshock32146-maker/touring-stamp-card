@@ -58,6 +58,9 @@ header{position:relative}
 .view.on{display:block}
 #map{position:absolute;inset:0;background:var(--bg)}
 .leaflet-container{font:inherit}
+.leaflet-control-attribution.attr{font-size:10px;line-height:1.5;border-radius:6px 0 0 0;cursor:pointer}
+.leaflet-control-attribution.attr.mini{font-size:0;padding:0;background:transparent}
+.leaflet-control-attribution.attr.mini::before{content:'©';display:grid;place-items:center;width:22px;height:22px;font-size:12px;border-radius:50%;background:#fffc;color:#333;margin:0 2px 2px 0}
 .fab{position:absolute;right:12px;bottom:16px;z-index:450;width:48px;height:48px;border-radius:50%;border:0;background:var(--paper);box-shadow:0 2px 8px #0003;display:grid;place-items:center;cursor:pointer}
 .lbl span{display:inline-block;white-space:nowrap;font:700 12px/1.2 "Noto Sans JP",sans-serif;color:var(--c);background:#fffffff0;border-radius:4px;padding:2px 5px;box-shadow:0 1px 3px #0003;cursor:pointer}
 .leaflet-control-layers{border-radius:10px!important;font-size:14px}
@@ -392,6 +395,12 @@ function stamp(s,v){
 
 /* ---- 地図 ---- */
 const map=L.map('map',{zoomControl:false}).setView([35.9,139.5],8);
+/* 地図右下の出典表示：「Leaflet」の表記は外し、出典（OSM・地理院・気象庁など）は最初の5秒か地図を動かすまで表示して、その後は「©」だけに畳む。©をタップで再表示
+   （OSM・地理院タイルは出典表示が利用条件なので、完全には消さない） */
+function compactAttr(m){const a=m.attributionControl;a.setPrefix(false);const c=a.getContainer();c.classList.add('attr');c.title='地図の出典（タップで表示）';
+  const fold=()=>c.classList.add('mini');let t=setTimeout(fold,5000);m.once('movestart',()=>{clearTimeout(t);fold()});
+  c.addEventListener('click',e=>{if(c.classList.contains('mini')){e.preventDefault();c.classList.remove('mini');clearTimeout(t);t=setTimeout(fold,6000)}})}
+compactAttr(map);
 const rend=L.canvas({tolerance:14,padding:.3});
 /* 背景地図。地図タブと旅程タブで同じ選択肢を使い、選んだものは両方の地図で共有する（goshuin-base） */
 const GSIA='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>';
@@ -631,7 +640,7 @@ function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle(
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 
 /* ルート設計（js/route.js）と共有する */
-window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,makeBases,baseGet,baseSet,baseSync,getPos,norm,go,closeSheet,PREFS,live};
+window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,compactAttr,makeBases,baseGet,baseSet,baseSync,getPos,norm,go,closeSheet,PREFS,live};
 openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 }

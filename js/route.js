@@ -165,6 +165,7 @@ async function tomtom(points, hw) {
 // レンダラーは1つに統一する（canvasが2枚重なると下側の点にカーソル・タップが届かない）
 const rend = L.canvas({ tolerance: 10, padding: .3 });
 const map = L.map('rmap', { zoomControl: true, renderer: rend }).setView([35.9, 139.5], 8);
+G.compactAttr(map);
 // 背景地図は地図タブと同じ選択肢・同じ選択（右上のレイヤー切替で選ぶ）
 const BASE = G.makeBases();
 BASE[G.baseGet()].addTo(map);
