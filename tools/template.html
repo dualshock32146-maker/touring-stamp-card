@@ -152,6 +152,8 @@ textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius
 .rtool{position:absolute;z-index:450;left:8px;right:56px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .rtool button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:0;background:var(--paper);color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 1px 6px #0003;cursor:pointer}
 .rtool button[aria-pressed=true]{background:var(--acc);color:#fff}
+.trleg{position:absolute;z-index:450;left:8px;bottom:54px;display:flex;align-items:center;gap:4px;background:var(--paper);border-radius:999px;box-shadow:0 1px 6px #0003;padding:4px 10px;font-size:12px}
+.trleg[hidden]{display:none}.trleg b{margin-right:4px}.trleg i{width:16px;height:5px;border-radius:3px;margin-left:6px}
 .rmap .radar{top:8px;bottom:auto;left:52px;right:56px}
 .rpanel{flex:1;background:var(--bg)}
 .rtabs{display:flex;position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -236,7 +238,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 <main>
   <section class="view on" id="v-map"><div id="map"></div><button class="fab" id="locate" aria-label="現在地"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="fab tr" id="traffic" aria-label="この辺りの渋滞情報">渋滞</button><div class="radar" id="radarBar" hidden></div></section>
   <section class="view" id="v-route"><div class="rt">
-    <div class="rmap"><div id="rmap"></div><div class="radar" id="rRadar" hidden></div>
+    <div class="rmap"><div id="rmap"></div><div class="radar" id="rRadar" hidden></div><div class="trleg" id="rTrLeg" hidden><b>渋滞</b><i style="background:#1fb35b"></i>順調<i style="background:#ffc105"></i>やや混雑<i style="background:#f4320b"></i>渋滞<i style="background:#8c0b0b"></i>停滞</div>
       <div class="rtool"><button id="rPick" aria-pressed="false">地図から地点を追加</button><button id="rTrafficInfo">渋滞情報を見る</button><button id="rTraffic" aria-pressed="false">渋滞レイヤー</button><button id="rScan">展望スポットを探す</button></div></div>
     <div class="rpanel">
       <div class="rtabs" id="rtabs" aria-label="ルート設計"><button data-tab="route" aria-current="true">行程</button><button data-tab="spots" aria-current="false">候補</button><button data-tab="auto" aria-current="false">おまかせ</button><button data-tab="conf" aria-current="false">設定</button></div>
@@ -328,7 +330,7 @@ ol.stops{list-style:none;margin:0;padding:0}
       <h3 style="font-size:16px">記録のバックアップ</h3>
       <p class="lead">記録はこの端末のブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください（写真も含みます）。</p>
       <div class="row"><button class="btn" id="exp">書き出す</button><label class="btn ghost">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div>
-      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します（ルート設計ではTomTomのキーがあれば所要時間に反映）。<br>ルート検索：Valhalla（FOSSGIS）／信号・首都高出入口・展望スポット：OpenStreetMap（Overpass API）。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）。ダムは国交省「ダムカード配布場所一覧」（2026年1月時点）に載る見学可能なもの。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
+      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します（ルート設計ではTomTomのキーがあれば所要時間に反映）。<br>ルート検索：Valhalla（FOSSGIS）／信号・首都高出入口・展望スポット：OpenStreetMap（Overpass API）。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）に、国交省「道の駅」一覧（2026年12月時点）で新しい駅・改名を反映。ダムは国交省「ダムカード配布場所一覧」（2026年1月時点）に載る見学可能なもの。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
     </div>
   </div></section>
 </main>
@@ -449,13 +451,15 @@ try{if(localStorage.getItem('goshuin-radar'))radar.addTo(map)}catch(e){}
 map.on('baselayerchange',e=>{try{localStorage.setItem('goshuin-base',e.name)}catch(_){}});
 const layer=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map);let sel=null;let meMarker=null,mePos=null;
 const filt={cats:new Set(['m','d','f']),onlyNew:false,pref:''};
-const shown=s=>filt.cats.has(s.c)&&(!filt.onlyNew||!visits.has(s.id))&&(!filt.pref||s.p===filt.pref);
+/* z=登録終了した道の駅。記録がある場合だけ表示・集計する */
+const live=s=>!s.z||visits.has(s.id);
+const shown=s=>live(s)&&filt.cats.has(s.c)&&(!filt.onlyNew||!visits.has(s.id))&&(!filt.pref||s.p===filt.pref);
 function drawMarkers(){
   layer.clearLayers();
   for(const s of SPOTS){if(!shown(s))continue;const got=visits.has(s.id),col=CAT[s.c].c;
     L.circleMarker([s.la,s.lo],{renderer:rend,bubblingMouseEvents:false,radius:got?9:8,color:got?'#fff':col,weight:got?2.5:3,fillColor:got?col:'#fff',fillOpacity:1})
      .on('click',()=>openSpot(s.id)).addTo(layer)}
-  $('#count').textContent=`${visits.size} / ${SPOTS.length} 印`;drawLabels();window.ROUTE&&ROUTE.refresh();
+  $('#count').textContent=`${visits.size} / ${SPOTS.filter(live).length} 印`;drawLabels();window.ROUTE&&ROUTE.refresh();
 }
 /* ズーム11以上で画面内のスポット名を常時表示 */
 function drawLabels(){
@@ -576,7 +580,7 @@ $('#book').addEventListener('click',e=>{const p=e.target.closest('.page');if(!p)
 
 /* ---- 達成率 ---- */
 function renderStat(){
-  const cnt=(f)=>{const a=SPOTS.filter(f);return[a.filter(s=>visits.has(s.id)).length,a.length]};
+  const cnt=(f)=>{const a=SPOTS.filter(s=>live(s)&&f(s));return[a.filter(s=>visits.has(s.id)).length,a.length]};
   $('#total').innerHTML=['m','d','f'].map(c=>{const[g,t]=cnt(s=>s.c===c);return `<div class="tot" style="--c:${CAT[c].c}"><span>${CAT[c].n}</span><b>${g}</b><span>/ ${t}（${t?Math.round(g/t*100):0}%）</span></div>`}).join('');
   $('#prefs').innerHTML=PREFS.map(p=>{const[g,t]=cnt(s=>s.p===p);
     return `<div class="pref"><h4>${p}<span>${g} / ${t}</span></h4>${['m','d','f'].map(c=>{const[a,b]=cnt(s=>s.p===p&&s.c===c);if(!b)return '';return `<div class="bar" style="--c:${CAT[c].c}"><span>${CAT[c].n}</span><div><i style="width:${a/b*100}%"></i></div><em>${a}/${b}</em></div>`}).join('')}</div>`}).join('')}
@@ -599,7 +603,7 @@ function search(){
   const raw=qEl.value.trim();$('#qClr').hidden=!raw;
   if(!raw){sres.classList.remove('on');sres.innerHTML='';return}
   const ws=raw.split(/\s+/).map(norm).filter(Boolean);
-  const hit=IDX.filter(o=>ws.every(w=>o.n.includes(w)||o.a.includes(w)))
+  const hit=IDX.filter(o=>live(o.s)&&ws.every(w=>o.n.includes(w)||o.a.includes(w)))
     .map(o=>({s:o.s,k:(o.n.includes(ws[0])?0:1)*1e9+(mePos?dist(mePos.latitude,mePos.longitude,o.s.la,o.s.lo):0)}))
     .sort((a,b)=>a.k-b.k);
   sres.innerHTML=hit.length?hit.slice(0,40).map(({s})=>`<button role="option" data-id="${s.id}"><i style="--c:${CAT[s.c].c}"></i><div style="min-width:0"><b>${esc(s.n)}</b><span>${CAT[s.c].n} · ${esc(s.p)} ${esc(s.t)}${mePos?' · 約'+fmtD(dist(mePos.latitude,mePos.longitude,s.la,s.lo)):''}</span></div>${visits.has(s.id)?'<em>獲得済</em>':''}</button>`).join('')+(hit.length>40?`<p>ほか${hit.length-40}件。ことばを足して絞り込めます</p>`:'')
@@ -621,7 +625,7 @@ function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle(
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 
 /* ルート設計（js/route.js）と共有する */
-window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,getPos,norm,go,closeSheet,PREFS};
+window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,getPos,norm,go,closeSheet,PREFS,live};
 openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 }

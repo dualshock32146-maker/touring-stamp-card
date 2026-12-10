@@ -42,6 +42,10 @@ for d in json.load(open(root/'data/damcards.json',encoding='utf-8')):
 for x in json.load(open(root/'data/ranches.json',encoding='utf-8')):
   pref=next(p for p in P if x['a'].startswith(p))
   out.append({'id':x['id'],'c':'f','n':x['n'],'p':pref,'t':muni(x['a'][len(pref):]),'la':x['lat'],'lo':x['lon'],'r':1500,'x':x.get('note','')})
+# 2018年以降の道の駅の新規登録・改名・登録終了（data/michi_updates.json）
+sys.path.insert(0,str(root/'tools'))
+import michi_updates
+michi_updates.apply(out)
 import collections
 print(collections.Counter(o['c'] for o in out))
 json.dump(out,open(root/'data/spots.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))

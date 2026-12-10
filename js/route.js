@@ -81,7 +81,7 @@ function cand(key) {
   const s = B[id]; if (!s) return null;
   return { key, t: 'spot', id, name: s.name, lat: s.lat, lng: s.lng, cat: s.cat, color: SIGHT_CATS[s.cat][1], catName: SIGHT_CATS[s.cat][0], stay: s.stay, mood: s.mood, note: s.note, photo: s.photo, got: false };
 }
-const ALLKEYS = [...G.SPOTS.map(s => 'g:' + s.id), ...SIGHTS.map(s => 'spot:' + s.id)];
+const ALLKEYS = [...G.SPOTS.filter(s => !s.z).map(s => 'g:' + s.id), ...SIGHTS.map(s => 'spot:' + s.id)];
 const itemKey = it => it.t === 'g' ? 'g:' + it.id : it.t === 'spot' ? 'spot:' + it.id : null;
 const inRoute = () => new Set(st.items.map(itemKey).filter(Boolean));
 
@@ -155,9 +155,9 @@ async function tomtom(points, hw) {
   const pad = n => String(n).padStart(2, '0');
   const depart = d > now ? `&departAt=${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00%2B09:00` : '';
   const loc = points.map(p => p.lat.toFixed(6) + ',' + p.lng.toFixed(6)).join(':');
-  const base = `https://api.tomtom.com/routing/1/calculateRoute/${loc}/json?key=${encodeURIComponent(ttKey)}&traffic=true&routeType=fastest&computeTravelTimeFor=all${hw ? '' : '&avoid=motorways&avoid=tollRoads'}${depart}`;
-  let j;
-  try { j = await getJSON(base + '&travelMode=motorcycle'); } catch (e) { j = await getJSON(base + '&travelMode=car'); }
+  // 旧API（routing/1）は日本の渋滞データを持たないため、日本も対象の Orbis API を使う（二輪の指定はないので乗用車で計算）
+  const url = `https://api.tomtom.com/maps/orbis/routing/calculateRoute/${loc}/json?apiVersion=2&key=${encodeURIComponent(ttKey)}&travelMode=car&traffic=live&routeType=fast&computeTravelTimeFor=all${hw ? '' : '&avoid=motorways&avoid=tollRoads'}${depart}`;
+  const j = await getJSON(url);
   return j.routes[0].legs.map(l => l.summary);
 }
 
@@ -219,9 +219,14 @@ map.on('click', e => {
 /* traffic layer (TomTom) */
 $('rTraffic').onclick = () => {
   if (!ttKey) { showTab('conf'); $('ttMsg').textContent = '渋滞レイヤーにはTomTomのAPIキーが必要です（無料）。キーがなくても「渋滞情報を見る」から外部サイトで確認できます。'; return; }
-  if (trafficLayer) { map.removeLayer(trafficLayer); trafficLayer = null; $('rTraffic').setAttribute('aria-pressed', false); return; }
-  trafficLayer = L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${encodeURIComponent(ttKey)}&tileSize=256`, { opacity: .85, maxZoom: 19, attribution: '渋滞 &copy; TomTom' }).addTo(map);
-  $('rTraffic').setAttribute('aria-pressed', true);
+  if (trafficLayer) { map.removeLayer(trafficLayer); trafficLayer = null; $('rTraffic').setAttribute('aria-pressed', false); $('rTrLeg').hidden = true; return; }
+  if (trafficLayer) { map.removeLayer(trafficLayer); trafficLayer = null; }
+  // 渋滞の色タイル（TomTom Orbis。旧APIのタイルは日本では空になる）
+  let warned = false;
+  trafficLayer = L.tileLayer(`https://api.tomtom.com/maps/orbis/traffic/tile/flow/{z}/{x}/{y}.png?apiVersion=1&key=${encodeURIComponent(ttKey)}`, { opacity: .9, maxZoom: 19, zIndex: 4, attribution: '渋滞 &copy; TomTom' })
+    .on('tileerror', () => { if (!warned) { warned = true; G.toast('渋滞データを取得できませんでした。設定のキーを確認してください'); } }).addTo(map);
+  $('rTraffic').setAttribute('aria-pressed', true); $('rTrLeg').hidden = false;
+  G.toast('渋滞レイヤーを表示しました');
 };
 
 /* OSM viewpoints with motorcycle parking nearby */
@@ -335,7 +340,7 @@ async function traffic(tok, groups) {
       g.legs.forEach(i => { const l = plan.legs[i]; l.via.forEach(v => { pts.push(v); owner.push(i); }); pts.push(plan.nodes[l.to]); owner.push(i); });
       const legs = await tomtom(pts, g.hw);
       if (tok !== calcToken) return;
-      legs.forEach((s, k) => { const i = owner[k]; out[i] = out[i] || { sec: 0, delay: 0, free: 0 }; out[i].sec += s.travelTimeInSeconds; out[i].delay += s.trafficDelayInSeconds || 0; out[i].free += s.noTrafficTravelTimeInSeconds || s.travelTimeInSeconds; });
+      legs.forEach((s, k) => { const i = owner[k]; out[i] = out[i] || { sec: 0, delay: 0, free: 0 }; out[i].sec += s.travelTimeInSeconds; out[i].delay += Math.max(s.trafficDelayInSeconds || 0, s.travelTimeInSeconds - (s.noTrafficTravelTimeInSeconds ?? s.travelTimeInSeconds)); out[i].free += s.noTrafficTravelTimeInSeconds || s.travelTimeInSeconds; });
     }
     routeData.tt = out; renderRoute(); weather(tok);
   } catch (e) { status('渋滞データを取得できませんでした（' + e.message + '）。キーを確認してください'); }
@@ -577,7 +582,7 @@ $('pace').onchange = e => { st.pace = e.target.value; persist(); renderRoute(); 
 $('rbase').onchange = e => { st.base = e.target.value; setBase(st.base); persist(); };
 $('ttKey').value = ttKey;
 $('ttSave').onclick = () => { ttKey = $('ttKey').value.trim(); persist(); $('ttMsg').textContent = ttKey ? '保存しました。ルートを再計算します。' : ''; changed(); };
-$('ttDel').onclick = () => { ttKey = ''; $('ttKey').value = ''; try { localStorage.removeItem('ttr.tomtom'); } catch (e) { } persist(); if (trafficLayer) { map.removeLayer(trafficLayer); trafficLayer = null; $('rTraffic').setAttribute('aria-pressed', false); } $('ttMsg').textContent = '削除しました。'; changed(); };
+$('ttDel').onclick = () => { ttKey = ''; $('ttKey').value = ''; try { localStorage.removeItem('ttr.tomtom'); } catch (e) { } persist(); if (trafficLayer) { map.removeLayer(trafficLayer); trafficLayer = null; $('rTraffic').setAttribute('aria-pressed', false); $('rTrLeg').hidden = true; } $('ttMsg').textContent = '削除しました。'; changed(); };
 
 /* ---------- shutoko segment ---------- */
 $('rampList').innerHTML = RAMPS.map(r => `<option value="${esc(r[0])}">`).join('');
