@@ -308,8 +308,6 @@ ol.stops{list-style:none;margin:0;padding:0}
         <input type="password" id="ttKey" placeholder="TomTom APIキー" autocomplete="off">
         <div class="rbtns"><button class="btn" id="ttSave">保存</button><button class="btn ghost" id="ttDel">削除</button></div>
         <p class="note" id="ttMsg"></p>
-        <h3>ルート画面の地図</h3>
-        <select id="rbase"><option value="pale">地理院 淡色地図</option><option value="std">地理院 標準地図</option><option value="photo">地理院 航空写真</option><option value="osm">OpenStreetMap</option></select>
         <h3>走り方</h3>
         <label class="rf">渋滞データがないときの時間の見積もり<select id="pace"><option value="0.9">のんびり（遅め）</option><option value="1" selected>ふつう</option><option value="1.1">きびきび</option></select></label>
         <h3>データの出典</h3>
@@ -394,13 +392,20 @@ function stamp(s,v){
 /* ---- 地図 ---- */
 const map=L.map('map',{zoomControl:false}).setView([35.9,139.5],8);
 const rend=L.canvas({tolerance:14,padding:.3});
-const BASE={
- '標準（OSM）':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}),
- '地理院 標準':L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>'}),
- '地理院 淡色':L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>'}),
- '航空写真':L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>'})};
-let baseName='標準（OSM）';try{const b=localStorage.getItem('goshuin-base');if(b&&BASE[b])baseName=b}catch(e){}
-BASE[baseName].addTo(map);
+/* 背景地図。地図タブと旅程タブで同じ選択肢を使い、選んだものは両方の地図で共有する（goshuin-base） */
+const GSIA='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>';
+const BASEDEF={
+ '標準（OSM）':['https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}],
+ '地理院 標準':['https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:19,attribution:GSIA}],
+ '地理院 淡色':['https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:19,attribution:GSIA}],
+ '航空写真':['https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxNativeZoom:18,maxZoom:19,attribution:GSIA}]};
+const makeBases=()=>Object.fromEntries(Object.entries(BASEDEF).map(([k,[u,o]])=>[k,L.tileLayer(u,o)]));
+const baseGet=()=>{try{const b=localStorage.getItem('goshuin-base');if(b&&BASEDEF[b])return b}catch(e){}return '標準（OSM）'};
+const baseSet=n=>{try{localStorage.setItem('goshuin-base',n)}catch(e){}};
+/* 地図mの背景を保存中の選択に合わせる（もう一方の地図で変えた場合） */
+function baseSync(m,bases){const want=baseGet();if(m.hasLayer(bases[want]))return;Object.values(bases).forEach(l=>m.removeLayer(l));bases[want].addTo(m)}
+const BASE=makeBases();
+BASE[baseGet()].addTo(map);
 /* 雨雲レーダー（気象庁 高解像度降水ナウキャスト）。最新時刻を targetTimes から取る */
 /* 雨雲レーダー（気象庁）。現在は実況、1時間先まではナウキャスト、その先〜約15時間先は降水短時間予報。
    時刻のスライダーと再生で追える。地図タブと旅程タブの地図で共用 */
@@ -448,7 +453,7 @@ function radarLayer(bar,storeKey){
 const radar=radarLayer($('#radarBar'),'goshuin-radar');
 L.control.layers(BASE,{'雨雲レーダー':radar},{position:'topright'}).addTo(map);
 try{if(localStorage.getItem('goshuin-radar'))radar.addTo(map)}catch(e){}
-map.on('baselayerchange',e=>{try{localStorage.setItem('goshuin-base',e.name)}catch(_){}});
+map.on('baselayerchange',e=>baseSet(e.name));
 const layer=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map);let sel=null;let meMarker=null,mePos=null;
 const filt={cats:new Set(['m','d','f']),onlyNew:false,pref:''};
 /* z=登録終了した道の駅。記録がある場合だけ表示・集計する */
@@ -620,12 +625,12 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sbox,.sres'))
 
 /* ---- タブ ---- */
 function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
-  $('#filters').style.display=v==='map'?'':'none';$('.sbox').style.display=v==='route'?'none':'';closeSheet();if(v==='map')setTimeout(()=>map.invalidateSize(),0);
+  $('#filters').style.display=v==='map'?'':'none';$('.sbox').style.display=v==='route'?'none':'';closeSheet();if(v==='map'){baseSync(map,BASE);setTimeout(()=>map.invalidateSize(),0)}
   if(window.ROUTE){v==='route'?ROUTE.show():ROUTE.hide()}}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 
 /* ルート設計（js/route.js）と共有する */
-window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,getPos,norm,go,closeSheet,PREFS,live};
+window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,makeBases,baseGet,baseSet,baseSync,getPos,norm,go,closeSheet,PREFS,live};
 openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 }

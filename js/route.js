@@ -30,7 +30,7 @@ function resolve(dict, name, near) {
 
 /* ---------- state ---------- */
 const KEY = 'goshuin-route', TTKEY = 'goshuin-tomtom';
-let st = { start: 'omiya', custom: null, dep: '09:00', day: '0', loop: true, backHw: false, items: [], pace: '1', base: 'pale' };
+let st = { start: 'omiya', custom: null, dep: '09:00', day: '0', loop: true, backHw: false, items: [], pace: '1' };
 let saved = [], prev = null, ttKey = '';
 const fixItem = it => (it && it.t === 'spot' && SIGHT_ALIAS[it.id]) ? { ...it, t: 'g', id: SIGHT_ALIAS[it.id] } : it;
 const okItem = it => it && (it.t === 'pt' || (it.t === 'spot' && B[it.id]) || (it.t === 'g' && G.byId[it.id]) || (it.t === 'sh' && RAMP[it.a] && RAMP[it.b]));
@@ -165,20 +165,15 @@ async function tomtom(points, hw) {
 // レンダラーは1つに統一する（canvasが2枚重なると下側の点にカーソル・タップが届かない）
 const rend = L.canvas({ tolerance: 10, padding: .3 });
 const map = L.map('rmap', { zoomControl: true, renderer: rend }).setView([35.9, 139.5], 8);
-const GSI = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>';
-const BASES = {
-  pale: ['https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', GSI, 18],
-  std: ['https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', GSI, 18],
-  photo: ['https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', GSI, 18],
-  osm: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>', 19]
-};
-let baseLayer = null, trafficLayer = null;
-function setBase(k) { if (baseLayer) map.removeLayer(baseLayer); const b = BASES[k] || BASES.pale; baseLayer = L.tileLayer(b[0], { attribution: b[1], maxNativeZoom: b[2], maxZoom: 19 }).addTo(map); }
-setBase(st.base);
+// 背景地図は地図タブと同じ選択肢・同じ選択（右上のレイヤー切替で選ぶ）
+const BASE = G.makeBases();
+BASE[G.baseGet()].addTo(map);
+map.on('baselayerchange', e => G.baseSet(e.name));
+let trafficLayer = null;
 // 雨雲レーダー（地図タブと同じ気象庁ナウキャスト）
 const radar = G.radarLayer($('rRadar'));
 const spotLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map), rampLayer = L.layerGroup(), osmLayer = L.layerGroup().addTo(map), sigLayer = L.layerGroup().addTo(map);
-L.control.layers(null, { '雨雲レーダー': radar, '候補地（道の駅・ダム・牧場など）': spotLayer, '信号': sigLayer }, { position: 'topright' }).addTo(map);
+L.control.layers(BASE, { '雨雲レーダー': radar, '候補地（道の駅・ダム・牧場など）': spotLayer, '信号': sigLayer }, { position: 'topright' }).addTo(map);
 let osmSpots = {};
 
 function popupHtml(c) {
@@ -574,12 +569,11 @@ $('start').onchange = async e => {
   } else st.start = v;
   fitOnce = true; fillStart(); changed();
 };
-$('dep').value = st.dep; $('day').value = st.day; $('loop').checked = st.loop; $('pace').value = st.pace; $('rbase').value = st.base;
+$('dep').value = st.dep; $('day').value = st.day; $('loop').checked = st.loop; $('pace').value = st.pace;
 $('dep').onchange = e => { st.dep = e.target.value || '09:00'; changed(); };
 $('day').onchange = e => { st.day = e.target.value; changed(); };
 $('loop').onchange = e => { st.loop = e.target.checked; changed(); };
 $('pace').onchange = e => { st.pace = e.target.value; persist(); renderRoute(); };
-$('rbase').onchange = e => { st.base = e.target.value; setBase(st.base); persist(); };
 $('ttKey').value = ttKey;
 $('ttSave').onclick = () => { ttKey = $('ttKey').value.trim(); persist(); $('ttMsg').textContent = ttKey ? '保存しました。ルートを再計算します。' : ''; changed(); };
 $('ttDel').onclick = () => { ttKey = ''; $('ttKey').value = ''; try { localStorage.removeItem('ttr.tomtom'); } catch (e) { } persist(); if (trafficLayer) { map.removeLayer(trafficLayer); trafficLayer = null; $('rTraffic').setAttribute('aria-pressed', false); $('rTrLeg').hidden = true; } $('ttMsg').textContent = '削除しました。'; changed(); };
@@ -756,7 +750,7 @@ $('rtabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab
 window.ROUTE = {
   has: id => inRoute().has('g:' + id),
   toggle: id => toggle('g:' + id),
-  show() { visible = true; setTimeout(() => { map.invalidateSize(); if (dirty) calc(); }, 0); },
+  show() { visible = true; G.baseSync(map, BASE); setTimeout(() => { map.invalidateSize(); if (dirty) calc(); }, 0); },
   hide() { visible = false; },
   refresh() { renderStatic(); if (routeData) renderRoute(); },
   map
