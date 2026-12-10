@@ -129,7 +129,20 @@ async function getJSON(url, opt) {
   const j = await r.json(); cache.set(k, j); return j;
 }
 let lastValhalla = 0;
+// 公開サーバーは1回10地点まで。多いときは前の区切りの地点を重ねて分割し、経由（through）の地点で切った区間はつなぎ直す
+const VMAX = 10;
 async function valhalla(points, hw) {
+  if (points.length <= VMAX) return valhallaOne(points, hw);
+  const out = []; let i = 0, join = false;
+  while (i < points.length - 1) {
+    const end = Math.min(i + VMAX - 1, points.length - 1);
+    const res = await valhallaOne(points.slice(i, end + 1).map((p, k, a) => (k === 0 || k === a.length - 1) ? { ...p, through: false } : p), hw);
+    if (join && out.length && res.length) { const a = out[out.length - 1], b = res.shift(); a.coords = a.coords.concat(b.coords.slice(1)); a.km += b.km; a.sec += b.sec; }
+    out.push(...res); join = !!points[end].through; i = end;
+  }
+  return out;
+}
+async function valhallaOne(points, hw) {
   const wait = 1100 - (Date.now() - lastValhalla); if (wait > 0) await sleep(wait);
   lastValhalla = Date.now();
   const body = {
