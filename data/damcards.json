@@ -1,6 +1,6 @@
 [
  {
-  "no": 151,
+  "no": 167,
   "name": "竜神ダム",
   "pref": "茨城県",
   "river": "竜神川",
@@ -10,10 +10,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttp://www.pref.ibaraki.jp/doboku/kasen/dam/dam/damcard.html\n\n②\nhttp://www.kanko-hitachiota.com/page/page001189.html",
-  "w01": "d570"
+  "w01": "d570",
+  "ver": "1"
  },
  {
-  "no": 152,
+  "no": 168,
   "name": "藤井川ダム",
   "pref": "茨城県",
   "river": "藤井川",
@@ -23,10 +24,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttp://www.pref.ibaraki.jp/doboku/kasen/dam/dam/damcard.html\n\n②\nhttps://www.hororunoyu.jp/",
-  "w01": "d571"
+  "w01": "d571",
+  "ver": "1"
  },
  {
-  "no": 153,
+  "no": 169,
   "name": "飯田ダム",
   "pref": "茨城県",
   "river": "飯田川",
@@ -36,10 +38,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttp://www.pref.ibaraki.jp/doboku/kasen/dam/dam/damcard.html\n\n②\nhttps://www.kasamaidutsuya.com/",
-  "w01": "d575"
+  "w01": "d575",
+  "ver": "1"
  },
  {
-  "no": 154,
+  "no": 170,
   "name": "水沼ダム",
   "pref": "茨城県",
   "river": "花園川",
@@ -49,10 +52,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttp://www.pref.ibaraki.jp/doboku/kasen/dam/dam/damcard.html\n\n②\nhttps://www.mountakane.com/shukuhaku.html",
-  "w01": "d567"
+  "w01": "d567",
+  "ver": "2"
  },
  {
-  "no": 155,
+  "no": 171,
   "name": "花貫ダム",
   "pref": "茨城県",
   "river": "花貫川",
@@ -61,11 +65,12 @@
    "花貫ふるさと自然公園センター"
   ],
   "card_notes": [],
-  "url": "①\nhttp://www.pref.ibaraki.jp/doboku/kasen/dam/dam/damcard.html\n\n②\nhttp://www.takahagi-kanko.jp/page/page000325.html",
-  "w01": "d568"
+  "url": "①\nhttp://www.pref.ibaraki.jp/doboku/kasen/dam/dam/damcard.html\n\n②\nhttps://www.city.takahagi.ibaraki.jp/kankou/spot/shisetsu/page008200.html",
+  "w01": "d568",
+  "ver": "1"
  },
  {
-  "no": 156,
+  "no": 172,
   "name": "十王ダム",
   "pref": "茨城県",
   "river": "十王川",
@@ -74,11 +79,12 @@
    "茨城県県北生涯学習センター"
   ],
   "card_notes": [],
-  "url": "①\nhttp://www.pref.ibaraki.jp/doboku/kasen/dam/dam/damcard.html\n\n②\nhttps://www.kenpoku.gakusyu.ibk.ed.jp/",
-  "w01": "d569"
+  "url": "①\nhttp://www.pref.ibaraki.jp/doboku/kasen/dam/dam/damcard.html\n\n②\nhttps://www.kenpoku.gakusyu.ibk.ed.jp/home",
+  "w01": "d569",
+  "ver": "1"
  },
  {
-  "no": 157,
+  "no": 173,
   "name": "小山ダム",
   "pref": "茨城県",
   "river": "大北川",
@@ -87,10 +93,11 @@
   ],
   "card_notes": [],
   "url": "http://www.pref.ibaraki.jp/doboku/kasen/dam/dam/damcard.html",
-  "w01": "d566"
+  "w01": "d566",
+  "ver": "1"
  },
  {
-  "no": 160,
+  "no": 176,
   "name": "楮川ダム",
   "pref": "茨城県",
   "river": "楮川",
@@ -99,10 +106,11 @@
   ],
   "card_notes": [],
   "url": "https://www.city.mito.lg.jp/site/jougesuidou/6079.html",
-  "w01": "d574"
+  "w01": "d574",
+  "ver": "2"
  },
  {
-  "no": 161,
+  "no": 177,
   "name": "川治ダム",
   "pref": "栃木県",
   "river": "鬼怒川",
@@ -114,23 +122,25 @@
    "冬期は閉鎖・配布休止あり"
   ],
   "url": "http://www.ktr.mlit.go.jp/kinudamu",
-  "w01": "d550"
+  "w01": "d550",
+  "ver": "1.1"
  },
  {
-  "no": 162,
+  "no": 178,
   "name": "五十里ダム",
   "pref": "栃木県",
   "river": "男鹿川",
   "card_places": [
    "五十里ダム管理支所",
-   "道の駅　湯西川"
+   "道の駅 湯西川"
   ],
   "card_notes": [],
   "url": "①\nhttp://www.ktr.mlit.go.jp/kinudamu/\n②\nhttp://www.nikko-kankou.org/spot/91/",
-  "w01": "d555"
+  "w01": "d555",
+  "ver": "3"
  },
  {
-  "no": 163,
+  "no": 179,
   "name": "川俣ダム",
   "pref": "栃木県",
   "river": "鬼怒川",
@@ -141,10 +151,11 @@
    "冬期は閉鎖・配布休止あり"
   ],
   "url": "http://www.ktr.mlit.go.jp/kinudamu/",
-  "w01": "d548"
+  "w01": "d548",
+  "ver": "2"
  },
  {
-  "no": 164,
+  "no": 180,
   "name": "湯西川ダム",
   "pref": "栃木県",
   "river": "湯西川",
@@ -154,10 +165,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttp://www.ktr.mlit.go.jp/kinudamu/\n②\nhttps://yunishigawa-mizunosato.jp/",
-  "w01": "d556"
+  "w01": "d556",
+  "ver": "1"
  },
  {
-  "no": 166,
+  "no": 182,
   "name": "沼原ダム",
   "pref": "栃木県",
   "river": "那珂川",
@@ -168,10 +180,11 @@
    "冬期は閉鎖・配布休止あり"
   ],
   "url": "http://www.jpower.co.jp/damcard/numappara.html",
-  "w01": "d543"
+  "w01": "d543",
+  "ver": "1"
  },
  {
-  "no": 167,
+  "no": 183,
   "name": "黒部ダム",
   "pref": "栃木県",
   "river": "鬼怒川",
@@ -185,39 +198,42 @@
    "配布時にダムの写真提示が必要"
   ],
   "url": "①\nhttps://www.tochigiji.or.jp/spot/s9055/\n（とちぎ旅ネット）",
-  "w01": "d549"
+  "w01": "d549",
+  "ver": "1.1"
  },
  {
-  "no": 168,
+  "no": 184,
   "name": "中岩ダム",
   "pref": "栃木県",
   "river": "鬼怒川",
   "card_places": [
-   "道の駅日光　日光街道ニコニコ本陣 観光情報館"
+   "道の駅日光 日光街道ニコニコ本陣 観光情報館"
   ],
   "card_notes": [
    "配布場所はダムから離れています"
   ],
-  "url": "https://www.nikko-honjin.jp/about",
-  "w01": "d552"
+  "url": "https://www.nikko-honjin.jp/",
+  "w01": "d552",
+  "ver": "1.1"
  },
  {
-  "no": 169,
+  "no": 185,
   "name": "今市ダム",
   "pref": "栃木県",
   "river": "砥川",
   "card_places": [
-   "道の駅日光　日光街道ニコニコ本陣 観光情報館"
+   "道の駅日光 日光街道ニコニコ本陣 観光情報館"
   ],
   "card_notes": [
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
-  "url": "https://www.nikko-honjin.jp/about",
-  "w01": "d560"
+  "url": "https://www.nikko-honjin.jp/",
+  "w01": "d560",
+  "ver": "1.1"
  },
  {
-  "no": 170,
+  "no": 186,
   "name": "栗山ダム",
   "pref": "栃木県",
   "river": "ベネ沢川",
@@ -230,24 +246,26 @@
    "配布場所はダムから離れています"
   ],
   "url": "①\n\nhttps://www.tochigiji.or.jp/spot/s9055/\n（とちぎ旅ネット）",
-  "w01": "d559"
+  "w01": "d559",
+  "ver": "1.1"
  },
  {
-  "no": 171,
+  "no": 187,
   "name": "南摩ダム",
   "pref": "栃木県",
   "river": "南摩川",
   "card_places": [
    "思川開発建設所",
-   "まちの駅　新鹿沼宿",
+   "まちの駅 新鹿沼宿",
    "スノーピーク鹿沼キャンプフィールド＆スパ"
   ],
   "card_notes": [],
-  "url": "①\nhttps://www.water.go.jp/kanto/omoigawa/\n\n②\nhttp://kanumajuku.com/\n\n③\nhttps://sbs.snowpeak.co.jp/kanuma/",
-  "w01": "d546"
+  "url": "①\nhttps://www.water.go.jp/kanto/omoigawa/index.htm\n\n②\nhttp://kanumajuku.com/\n\n③\nhttps://www.snowpeak.co.jp/locations/kanuma/",
+  "w01": "d546",
+  "ver": "1"
  },
  {
-  "no": 172,
+  "no": 188,
   "name": "中禅寺ダム",
   "pref": "栃木県",
   "river": "大谷川",
@@ -259,47 +277,51 @@
   "pos": [
    36.76667,
    139.43094
-  ]
+  ],
+  "sid": "dk172",
+  "ver": "2"
  },
  {
-  "no": 173,
+  "no": 189,
   "name": "三河沢ダム",
   "pref": "栃木県",
   "river": "三河沢川",
   "card_places": [
-   "日光市湯西川観光センター",
-   "「湯西川水の郷」"
+   "日光市湯西川観光センター「湯西川水の郷」"
   ],
   "card_notes": [],
   "url": "https://www.pref.tochigi.lg.jp/h07/panhuretto.html",
-  "w01": "d557"
+  "w01": "d557",
+  "ver": "3"
  },
  {
-  "no": 174,
+  "no": 190,
   "name": "小網ダム",
   "pref": "栃木県",
   "river": "鬼怒川",
   "card_places": [
-   "企業局小網ダム管理所"
+   "小網ダム管理所"
   ],
   "card_notes": [],
   "url": "https://www.pref.tochigi.lg.jp/j51/damcard/damcard.html",
-  "w01": "d551"
+  "w01": "d551",
+  "ver": "1"
  },
  {
-  "no": 175,
+  "no": 191,
   "name": "庚申ダム",
   "pref": "栃木県",
   "river": "庚申川",
   "card_places": [
-   "企業局庚申ダム管理所"
+   "庚申ダム管理所"
   ],
   "card_notes": [],
   "url": "https://www.pref.tochigi.lg.jp/j51/damcard/damcard.html",
-  "w01": "d544"
+  "w01": "d544",
+  "ver": "1"
  },
  {
-  "no": 176,
+  "no": 192,
   "name": "佐貫頭首工",
   "pref": "栃木県",
   "river": "鬼怒川",
@@ -311,10 +333,12 @@
   "pos": [
    36.74894,
    139.79792
-  ]
+  ],
+  "sid": "dk176",
+  "ver": "1"
  },
  {
-  "no": 177,
+  "no": 193,
   "name": "西荒川ダム",
   "pref": "栃木県",
   "river": "西荒川",
@@ -326,10 +350,11 @@
    "配布時にダムの写真提示が必要"
   ],
   "url": "https://www.pref.tochigi.lg.jp/h07/panhuretto.html",
-  "w01": "d540"
+  "w01": "d540",
+  "ver": "3"
  },
  {
-  "no": 178,
+  "no": 194,
   "name": "塩原ダム",
   "pref": "栃木県",
   "river": "箒川",
@@ -341,10 +366,11 @@
    "配布時にダムの写真提示が必要"
   ],
   "url": "https://www.pref.tochigi.lg.jp/h07/panhuretto.html",
-  "w01": "d535"
+  "w01": "d535",
+  "ver": "3"
  },
  {
-  "no": 179,
+  "no": 195,
   "name": "寺山ダム",
   "pref": "栃木県",
   "river": "宮川",
@@ -356,10 +382,11 @@
    "配布時にダムの写真提示が必要"
   ],
   "url": "https://www.pref.tochigi.lg.jp/h07/panhuretto.html",
-  "w01": "d542"
+  "w01": "d542",
+  "ver": "3"
  },
  {
-  "no": 180,
+  "no": 196,
   "name": "東荒川ダム",
   "pref": "栃木県",
   "river": "荒川",
@@ -371,10 +398,11 @@
    "配布時にダムの写真提示が必要"
   ],
   "url": "https://www.pref.tochigi.lg.jp/h07/panhuretto.html",
-  "w01": "d539"
+  "w01": "d539",
+  "ver": "4"
  },
  {
-  "no": 181,
+  "no": 197,
   "name": "松田川ダム",
   "pref": "栃木県",
   "river": "松田川",
@@ -386,10 +414,11 @@
    "配布時にダムの写真提示が必要"
   ],
   "url": "https://www.pref.tochigi.lg.jp/h07/panhuretto.html",
-  "w01": "d545"
+  "w01": "d545",
+  "ver": "3"
  },
  {
-  "no": 182,
+  "no": 198,
   "name": "品木ダム",
   "pref": "群馬県",
   "river": "湯川",
@@ -400,10 +429,11 @@
    "配布場所はダムから離れています"
   ],
   "url": "http://www.ktr.mlit.go.jp/sinaki/",
-  "w01": "d597"
+  "w01": "d597",
+  "ver": "1.1"
  },
  {
-  "no": 183,
+  "no": 199,
   "name": "相俣ダム",
   "pref": "群馬県",
   "river": "赤谷川",
@@ -412,10 +442,11 @@
   ],
   "card_notes": [],
   "url": "http://www.ktr.mlit.go.jp/tonedamu/",
-  "w01": "d588"
+  "w01": "d588",
+  "ver": "1"
  },
  {
-  "no": 184,
+  "no": 200,
   "name": "藤原ダム",
   "pref": "群馬県",
   "river": "利根川",
@@ -424,10 +455,11 @@
   ],
   "card_notes": [],
   "url": "http://www.ktr.mlit.go.jp/tonedamu/",
-  "w01": "d585"
+  "w01": "d585",
+  "ver": "1"
  },
  {
-  "no": 185,
+  "no": 201,
   "name": "薗原ダム",
   "pref": "群馬県",
   "river": "片品川",
@@ -436,27 +468,33 @@
   ],
   "card_notes": [],
   "url": "http://www.ktr.mlit.go.jp/tonedamu/",
-  "w01": "d591"
+  "w01": "d591",
+  "ver": "1"
  },
  {
-  "no": 186,
+  "no": 202,
   "name": "八ッ場ダム",
   "pref": "群馬県",
   "river": "吾妻川",
   "card_places": [
    "なるほど！やんば資料館",
    "道の駅八ッ場ふるさと館",
-   "長野原・草津・六合ステーション"
+   "長野原・草津・六合ステーション",
+   "浅間酒造観光センター",
+   "八ッ場 湖の駅 丸岩",
+   "北軽井沢観光協会",
+   "道の駅 あがつま峡"
   ],
   "card_notes": [
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
   "url": "①\nhttps://www.ktr.mlit.go.jp/tonedamu/tonedamu00572.html\n\n②\nhttp://yambamichinoeki.com/\n\n③\nhttps://www.town.naganohara.gunma.jp/www/contents/1438155584776/\n\n④\nhttps://asama-sakagura.co.jp/\n\n⑤\nhttps://yanbadam.com/facility\n\n⑥\nhttp://www.kita-karuizawa.jp/\n\n⑦\nhttps://agatsumakyo.jp/",
-  "w01": "d594"
+  "w01": "d594",
+  "ver": "1"
  },
  {
-  "no": 187,
+  "no": 203,
   "name": "草木ダム",
   "pref": "群馬県",
   "river": "渡良瀬川",
@@ -465,27 +503,29 @@
   ],
   "card_notes": [],
   "url": "https://www.water.go.jp/kanto/watarase/",
-  "w01": "d622"
+  "w01": "d622",
+  "ver": "2"
  },
  {
-  "no": 188,
+  "no": 204,
   "name": "奈良俣ダム",
   "pref": "群馬県",
   "river": "楢俣川",
   "card_places": [
    "奈良俣ダム管理所",
-   "※ダムカード配布場所とダムは離れた場所にありますのでご注意願います。",
    "道の駅水紀行館"
   ],
   "card_notes": [
    "冬期は閉鎖・配布休止あり",
-   "配布場所はダムから離れています"
+   "配布場所はダムから離れています",
+   "配布時にダムの写真提示が必要"
   ],
   "url": "①\nhttps://www.water.go.jp/kanto/numata/\n\n②\nhttps://mizunofurusato.com/",
-  "w01": "d587"
+  "w01": "d587",
+  "ver": "2"
  },
  {
-  "no": 189,
+  "no": 205,
   "name": "矢木沢ダム",
   "pref": "群馬県",
   "river": "利根川",
@@ -496,24 +536,25 @@
    "冬期は閉鎖・配布休止あり"
   ],
   "url": "https://www.water.go.jp/kanto/numata/",
-  "w01": "d582"
+  "w01": "d582",
+  "ver": "1"
  },
  {
-  "no": 190,
+  "no": 206,
   "name": "霧積ダム",
   "pref": "群馬県",
   "river": "霧積川",
   "card_places": [
    "霧積ダム管理事務所",
-   "碓氷峠の森公園交流館",
-   "「峠の湯」"
+   "碓氷峠の森公園交流館「峠の湯」"
   ],
   "card_notes": [],
   "url": "①https://www.pref.gunma.jp/06/h40g_00083.html\n\n②http://usui-pass.com/",
-  "w01": "d605"
+  "w01": "d605",
+  "ver": "2"
  },
  {
-  "no": 191,
+  "no": 207,
   "name": "桐生川ダム",
   "pref": "群馬県",
   "river": "桐生川",
@@ -522,10 +563,11 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.gunma.jp/06/h40g_00083.html",
-  "w01": "d626"
+  "w01": "d626",
+  "ver": "2"
  },
  {
-  "no": 192,
+  "no": 208,
   "name": "道平川ダム",
   "pref": "群馬県",
   "river": "道平川",
@@ -536,10 +578,11 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.gunma.jp/06/h40g_00083.html",
-  "w01": "d607"
+  "w01": "d607",
+  "ver": "2"
  },
  {
-  "no": 193,
+  "no": 209,
   "name": "屋敷川取水ダム",
   "pref": "群馬県",
   "river": "屋敷川",
@@ -550,10 +593,11 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.gunma.jp/06/h40g_00083.html",
-  "w01": "d610"
+  "w01": "d610",
+  "ver": "2"
  },
  {
-  "no": 194,
+  "no": 210,
   "name": "市野萱川取水ダム",
   "pref": "群馬県",
   "river": "市野萱川",
@@ -564,10 +608,11 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.gunma.jp/06/h40g_00083.html",
-  "w01": "d629"
+  "w01": "d629",
+  "ver": "2"
  },
  {
-  "no": 195,
+  "no": 211,
   "name": "相沢川取水ダム",
   "pref": "群馬県",
   "river": "相沢川",
@@ -578,10 +623,11 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.gunma.jp/06/h40g_00083.html",
-  "w01": "d609"
+  "w01": "d609",
+  "ver": "2"
  },
  {
-  "no": 196,
+  "no": 212,
   "name": "塩沢ダム",
   "pref": "群馬県",
   "river": "塩沢川",
@@ -592,24 +638,25 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.gunma.jp/06/h40g_00083.html",
-  "w01": "d618"
+  "w01": "d618",
+  "ver": "2"
  },
  {
-  "no": 197,
+  "no": 213,
   "name": "坂本ダム",
   "pref": "群馬県",
   "river": "碓氷川",
   "card_places": [
    "霧積ダム管理事務所",
-   "碓氷峠の森公園交流館",
-   "「峠の湯」"
+   "碓氷峠の森公園交流館「峠の湯」"
   ],
   "card_notes": [],
   "url": "①https://www.pref.gunma.jp/06/h40g_00083.html\n\n②http://usui-pass.com/",
-  "w01": "d604"
+  "w01": "d604",
+  "ver": "2"
  },
  {
-  "no": 198,
+  "no": 214,
   "name": "四万川ダム",
   "pref": "群馬県",
   "river": "四万川",
@@ -618,24 +665,27 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.gunma.jp/06/h40g_00083.html",
-  "w01": "d600"
+  "w01": "d600",
+  "ver": "2"
  },
  {
-  "no": 199,
+  "no": 215,
   "name": "大仁田ダム",
   "pref": "群馬県",
   "river": "大仁田川",
   "card_places": [
    "大仁田ダム管理所",
    "富岡土木事務所",
-   "富岡土木事務所下仁田事業所"
+   "富岡土木事務所下仁田事業所",
+   "道の駅オアシスなんもく"
   ],
   "card_notes": [],
   "url": "①②③https://www.pref.gunma.jp/06/h40g_00083.html\n\n④https://nanmoku.ne.jp/lifehealth/koukyou/oasis/",
-  "w01": "d608"
+  "w01": "d608",
+  "ver": "2"
  },
  {
-  "no": 200,
+  "no": 216,
   "name": "中之条ダム",
   "pref": "群馬県",
   "river": "四万川",
@@ -645,10 +695,11 @@
   ],
   "card_notes": [],
   "url": "http://www.pref.gunma.jp/06/q1300021.html",
-  "w01": "d601"
+  "w01": "d601",
+  "ver": "3"
  },
  {
-  "no": 201,
+  "no": 217,
   "name": "平出ダム",
   "pref": "群馬県",
   "river": "片品川",
@@ -657,10 +708,11 @@
   ],
   "card_notes": [],
   "url": "http://www.pref.gunma.jp/06/q1300020.html",
-  "w01": "d590"
+  "w01": "d590",
+  "ver": "3"
  },
  {
-  "no": 202,
+  "no": 218,
   "name": "神水ダム",
   "pref": "群馬県",
   "river": "神流川",
@@ -669,10 +721,11 @@
   ],
   "card_notes": [],
   "url": "http://www.pref.gunma.jp/06/q1300022.html",
-  "w01": "d617"
+  "w01": "d617",
+  "ver": "3"
  },
  {
-  "no": 203,
+  "no": 219,
   "name": "黒坂石ダム",
   "pref": "群馬県",
   "river": "黒坂石川",
@@ -681,10 +734,11 @@
   ],
   "card_notes": [],
   "url": "http://www.pref.gunma.jp/06/q1300023.html",
-  "w01": "d625"
+  "w01": "d625",
+  "ver": "3"
  },
  {
-  "no": 204,
+  "no": 220,
   "name": "高津戸ダム",
   "pref": "群馬県",
   "river": "渡良瀬川",
@@ -693,10 +747,11 @@
   ],
   "card_notes": [],
   "url": "http://www.pref.gunma.jp/06/q1300019.html",
-  "w01": "d623"
+  "w01": "d623",
+  "ver": "3"
  },
  {
-  "no": 205,
+  "no": 221,
   "name": "丸沼ダム",
   "pref": "群馬県",
   "river": "片品川",
@@ -709,92 +764,99 @@
    "配布時にダムの写真提示が必要"
   ],
   "url": "①https://oze-katashina.info/\n②https://oze-katashina.info/michinoeki/\n③https://www.marunuma.com",
-  "w01": "d592"
+  "w01": "d592",
+  "ver": "1"
  },
  {
-  "no": 206,
+  "no": 222,
   "name": "上野ダム",
   "pref": "群馬県",
   "river": "神流川",
   "card_places": [
    "上野村産業情報センター",
-   "浜平温泉　しおじの湯",
-   "川の駅　ふれあい館"
+   "浜平温泉 しおじの湯",
+   "川の駅 ふれあい館"
   ],
   "card_notes": [
    "配布時にダムの写真提示が必要"
   ],
   "url": "https://uenomura-kankonavi.jp/",
-  "w01": "d615"
+  "w01": "d615",
+  "ver": "2"
  },
  {
-  "no": 207,
+  "no": 223,
   "name": "須田貝ダム",
   "pref": "群馬県",
   "river": "利根川",
   "card_places": [
    "道の駅みなかみ水紀行館",
-   "ヤマザキ　Ｙショップ　アベ"
+   "ヤマザキ Ｙショップ 阿部商店"
   ],
   "card_notes": [
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
-  "url": "①\nhttps://mizunofurusato.com/\n\n②\nhttp://enjoy-minakami.jp/buy.php?itemid=786",
-  "w01": "d584"
+  "url": "①\nhttps://mizunofurusato.com/\n\n②\n「ヤマザキ Yショップ 阿部商店」インスタグラム\nhttps://www.instagram.com/yamazaki_yshop_abe/",
+  "w01": "d584",
+  "ver": "1"
  },
  {
-  "no": 208,
+  "no": 224,
   "name": "玉原ダム",
   "pref": "群馬県",
   "river": "発知川",
   "card_places": [
    "沼田市観光案内所",
    "たんばらラベンダーパークリゾートセンター",
-   "ヤマザキＹショップ　想いで（沼田駅前）"
+   "ヤマザキＹショップ 想いで（沼田駅前）"
   ],
   "card_notes": [
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
-  "url": "①\nhttp://www.city.numata.gunma.jp/kanko/1006513.html\n\n②\nhttps://www.tambara.co.jp/lavenderpark/",
-  "w01": "d589"
+  "url": "①https://www.numata-kankou.jp/\n\n②\nhttps://www.tambara.co.jp/lavenderpark/",
+  "w01": "d589",
+  "ver": "1"
  },
  {
-  "no": 209,
+  "no": 225,
   "name": "小森ダム",
   "pref": "群馬県",
   "river": "利根川",
   "card_places": [
    "道の駅みなかみ水紀行館",
-   "ヤマザキ　Ｙショップ　アベ",
-   "ヤマザキ　Ｙショップ　想いで（沼田駅前）"
+   "ヤマザキ Ｙショップ阿部商店",
+   "ヤマザキ Ｙショップ 想いで（沼田駅前）"
   ],
   "card_notes": [
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
-  "url": "①\nhttps://mizunofurusato.com/\n\n②\nhttp://enjoy-minakami.jp/buy.php?itemid=786",
-  "w01": "d586"
+  "url": "①\nhttps://mizunofurusato.com/\n\n②「ヤマザキ Yショップ 阿部商店」インスタグラム\nhttps://www.instagram.com/yamazaki_yshop_abe/\n",
+  "w01": "d586",
+  "ver": "1"
  },
  {
-  "no": 210,
+  "no": 226,
   "name": "野反ダム",
   "pref": "群馬県",
   "river": "中津川",
   "card_places": [
    "野反湖ビジターセンター",
-   "食事処「六合の郷しらすな」"
+   "道の駅六合（食事処「六合の郷しらすな」・六合観光物産センター）"
   ],
   "card_notes": [
+   "冬期は閉鎖・配布休止あり",
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
-  "url": "①\nhttps://nozorikocamp.com/camp/\n\n②\nhttps://www.town.nakanojo.gunma.jp/soshiki/12/1360.html",
-  "w01": "d627"
+  "url": "①\nhttps://www.town.nakanojo.gunma.jp/soshiki/12/1360.html\n\n②\nhttps://www.kanto-michinoeki.jp/map_single.php?id_name=2&single_name=2",
+  "w01": "d627",
+  "ver": "1.1"
  },
  {
-  "no": 211,
+  "no": 227,
   "name": "二瀬ダム",
   "pref": "埼玉県",
   "river": "荒川",
@@ -803,10 +865,11 @@
   ],
   "card_notes": [],
   "url": "http://www.ktr.mlit.go.jp/futase/",
-  "w01": "d705"
+  "w01": "d705",
+  "ver": "1.1"
  },
  {
-  "no": 213,
+  "no": 229,
   "name": "玉淀ダム",
   "pref": "埼玉県",
   "river": "荒川",
@@ -815,10 +878,11 @@
   ],
   "card_notes": [],
   "url": "https://tokyohatsuden.co.jp",
-  "w01": "d706"
+  "w01": "d706",
+  "ver": "1"
  },
  {
-  "no": 214,
+  "no": 230,
   "name": "下久保ダム",
   "pref": "埼玉県",
   "river": "神流川",
@@ -827,10 +891,11 @@
   ],
   "card_notes": [],
   "url": "https://www.water.go.jp/kanto/simokubo/index.html",
-  "w01": "d616"
+  "w01": "d616",
+  "ver": "2.2"
  },
  {
-  "no": 215,
+  "no": 231,
   "name": "浦山ダム",
   "pref": "埼玉県",
   "river": "浦山川",
@@ -839,10 +904,11 @@
   ],
   "card_notes": [],
   "url": "https://www.water.go.jp/kanto/arakawa/index.html",
-  "w01": "d709"
+  "w01": "d709",
+  "ver": "1"
  },
  {
-  "no": 216,
+  "no": 232,
   "name": "滝沢ダム",
   "pref": "埼玉県",
   "river": "中津川",
@@ -851,10 +917,11 @@
   ],
   "card_notes": [],
   "url": "https://www.water.go.jp/kanto/arakawa/index.html",
-  "w01": "d708"
+  "w01": "d708",
+  "ver": "1.2"
  },
  {
-  "no": 217,
+  "no": 233,
   "name": "有間ダム",
   "pref": "埼玉県",
   "river": "有間川",
@@ -863,10 +930,11 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.saitama.lg.jp/soshiki/b1005/kasen/arimadamu/index.html",
-  "w01": "d712"
+  "w01": "d712",
+  "ver": "1.1"
  },
  {
-  "no": 218,
+  "no": 234,
   "name": "合角ダム",
   "pref": "埼玉県",
   "river": "吉田川",
@@ -875,10 +943,11 @@
   ],
   "card_notes": [],
   "url": "http://www.pref.saitama.lg.jp/b1007/k-dam/",
-  "w01": "d710"
+  "w01": "d710",
+  "ver": "1.1"
  },
  {
-  "no": 220,
+  "no": 236,
   "name": "利根大堰",
   "pref": "埼玉県",
   "river": "利根川",
@@ -891,10 +960,12 @@
   "pos": [
    36.1849,
    139.47339
-  ]
+  ],
+  "sid": "dk220",
+  "ver": "3"
  },
  {
-  "no": 222,
+  "no": 238,
   "name": "間瀬ダム",
   "pref": "埼玉県",
   "river": "間瀬川",
@@ -905,10 +976,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttps://www.honjo-kanko.jp/",
-  "w01": "d703"
+  "w01": "d703",
+  "ver": "1"
  },
  {
-  "no": 223,
+  "no": 239,
   "name": "利根川河口堰",
   "pref": "千葉県",
   "river": "利根川",
@@ -920,10 +992,12 @@
   "pos": [
    35.83798,
    140.7042
-  ]
+  ],
+  "sid": "dk223",
+  "ver": "2"
  },
  {
-  "no": 225,
+  "no": 241,
   "name": "矢那川ダム",
   "pref": "千葉県",
   "river": "田高川",
@@ -933,10 +1007,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttp://www.pref.chiba.lg.jp/d-kameyama/index.html\n\n②\nhttp://www.kazusakameyama.com/",
-  "w01": "d669"
+  "w01": "d669",
+  "ver": "1.1"
  },
  {
-  "no": 226,
+  "no": 242,
   "name": "亀山ダム",
   "pref": "千葉県",
   "river": "小櫃川",
@@ -946,10 +1021,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttp://www.pref.chiba.lg.jp/d-kameyama/index.html\n\n②\nhttp://www.kazusakameyama.com/",
-  "w01": "d670"
+  "w01": "d670",
+  "ver": "2"
  },
  {
-  "no": 227,
+  "no": 243,
   "name": "片倉ダム",
   "pref": "千葉県",
   "river": "笹川",
@@ -959,10 +1035,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttp://www.pref.chiba.lg.jp/d-kameyama/index.html\n\n②\nhttp://www.kazusakameyama.com/",
-  "w01": "d671"
+  "w01": "d671",
+  "ver": "1.3"
  },
  {
-  "no": 228,
+  "no": 244,
   "name": "高滝ダム",
   "pref": "千葉県",
   "river": "養老川",
@@ -972,10 +1049,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttp://www.pref.chiba.lg.jp/d-takataki/index.html\n\n②\nhttp://ichiharazaidan.or.jp/takataki",
-  "w01": "d672"
+  "w01": "d672",
+  "ver": "1.2"
  },
  {
-  "no": 231,
+  "no": 247,
   "name": "長柄ダム",
   "pref": "千葉県",
   "river": "支川村田川",
@@ -988,10 +1066,11 @@
    "配布時にダムの写真提示が必要"
   ],
   "url": "①\nhttp://www.water.go.jp/kanto/bouso/\n\n②\nhttp://www.wakuwaku-nagara.com/",
-  "w01": "d633"
+  "w01": "d633",
+  "ver": "2"
  },
  {
-  "no": 232,
+  "no": 248,
   "name": "東金ダム",
   "pref": "千葉県",
   "river": "十文字川",
@@ -1003,10 +1082,11 @@
    "配布時にダムの写真提示が必要"
   ],
   "url": "http://www.water.go.jp/kanto/bouso/",
-  "w01": "d632"
+  "w01": "d632",
+  "ver": "2"
  },
  {
-  "no": 234,
+  "no": 250,
   "name": "小河内ダム",
   "pref": "東京都",
   "river": "多摩川",
@@ -1015,11 +1095,12 @@
    "奥多摩 水と緑のふれあい館"
   ],
   "card_notes": [],
-  "url": "https://www.waterworks.metro.tokyo.lg.jp/suigen/antei/ogochi/",
-  "w01": "d682"
+  "url": "①　https://www.waterworks.metro.tokyo.lg.jp/suigen/antei/ogochi/\n②　https://www.waterworks.metro.tokyo.lg.jp/kouhou/pr/okutama",
+  "w01": "d682",
+  "ver": "2.1"
  },
  {
-  "no": 235,
+  "no": 251,
   "name": "白丸調整池ダム",
   "pref": "東京都",
   "river": "多摩川",
@@ -1030,10 +1111,11 @@
   ],
   "card_notes": [],
   "url": "https://www.kotsu.metro.tokyo.jp/other/hatsuden/damcard.html",
-  "w01": "d683"
+  "w01": "d683",
+  "ver": "2"
  },
  {
-  "no": 236,
+  "no": 252,
   "name": "宮ヶ瀬ダム",
   "pref": "神奈川県",
   "river": "中津川",
@@ -1045,10 +1127,11 @@
    "配布場所はダムから離れています"
   ],
   "url": "http://www.ktr.mlit.go.jp/sagami/",
-  "w01": "d698"
+  "w01": "d698",
+  "ver": "1.4"
  },
  {
-  "no": 237,
+  "no": 253,
   "name": "石小屋ダム",
   "pref": "神奈川県",
   "river": "中津川",
@@ -1063,10 +1146,12 @@
   "pos": [
    35.53882,
    139.25579
-  ]
+  ],
+  "sid": "dk237",
+  "ver": "1.1"
  },
  {
-  "no": 238,
+  "no": 254,
   "name": "相模ダム",
   "pref": "神奈川県",
   "river": "相模川",
@@ -1076,10 +1161,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttps://www.pref.kanagawa.jp/div/3010/\n\n②\nhttps://www.sagamiko-kouryu.jp/",
-  "w01": "d691"
+  "w01": "d691",
+  "ver": "3"
  },
  {
-  "no": 239,
+  "no": 255,
   "name": "城山ダム",
   "pref": "神奈川県",
   "river": "相模川",
@@ -1089,10 +1175,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttps://www.pref.kanagawa.jp/div/3010/\n\n②\nhttps://www.samaria.com/tukuiko/",
-  "w01": "d693"
+  "w01": "d693",
+  "ver": "3"
  },
  {
-  "no": 240,
+  "no": 256,
   "name": "道志ダム",
   "pref": "神奈川県",
   "river": "道志川",
@@ -1102,10 +1189,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttps://www.pref.kanagawa.jp/div/3010/\n\n②\nhttps://www.samaria.com/tukuiko/",
-  "w01": "d696"
+  "w01": "d696",
+  "ver": "1.1"
  },
  {
-  "no": 241,
+  "no": 257,
   "name": "寒川取水堰",
   "pref": "神奈川県",
   "river": "相模川",
@@ -1118,10 +1206,12 @@
   "pos": [
    35.37574,
    139.3712
-  ]
+  ],
+  "sid": "dk241",
+  "ver": "1.1"
  },
  {
-  "no": 242,
+  "no": 258,
   "name": "本沢ダム",
   "pref": "神奈川県",
   "river": "本沢",
@@ -1131,10 +1221,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttps://www.pref.kanagawa.jp/div/3226/\n\n②\nhttps://www.samaria.com/tukuiko/",
-  "w01": "d690"
+  "w01": "d690",
+  "ver": "2"
  },
  {
-  "no": 243,
+  "no": 259,
   "name": "三保ダム",
   "pref": "神奈川県",
   "river": "酒匂川",
@@ -1144,10 +1235,11 @@
   ],
   "card_notes": [],
   "url": "①\nhttps://www.pref.kanagawa.jp/div/3011/\n\n②\nhttps://tanzawako-k.sakura.ne.jp/",
-  "w01": "d701"
+  "w01": "d701",
+  "ver": "2.1"
  },
  {
-  "no": 244,
+  "no": 260,
   "name": "荒川ダム",
   "pref": "山梨県",
   "river": "荒川",
@@ -1156,10 +1248,11 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.yamanashi.jp/damu-arkw/index.html",
-  "w01": "d998"
+  "w01": "d998",
+  "ver": "1.1"
  },
  {
-  "no": 245,
+  "no": 261,
   "name": "琴川ダム",
   "pref": "山梨県",
   "river": "琴川",
@@ -1168,10 +1261,11 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.yamanashi.jp/damu-hrkt/index.html",
-  "w01": "d1002"
+  "w01": "d1002",
+  "ver": "1"
  },
  {
-  "no": 246,
+  "no": 262,
   "name": "深城ダム",
   "pref": "山梨県",
   "river": "葛野川",
@@ -1180,34 +1274,37 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.yamanashi.jp/damu-fk/index.html",
-  "w01": "d989"
+  "w01": "d989",
+  "ver": "2"
  },
  {
-  "no": 247,
+  "no": 263,
   "name": "大門ダム",
   "pref": "山梨県",
   "river": "大門川",
   "card_places": [
-   "大門・塩川ダム管理事務所　大門ダム管理課"
+   "大門・塩川ダム管理事務所 大門ダム管理課"
   ],
   "card_notes": [],
   "url": "https://www.pref.yamanashi.jp/dam-dmskkn/toppage.html",
-  "w01": "d994"
+  "w01": "d994",
+  "ver": "1"
  },
  {
-  "no": 248,
+  "no": 264,
   "name": "塩川ダム",
   "pref": "山梨県",
   "river": "塩川",
   "card_places": [
-   "大門・塩川ダム管理事務所　塩川ダム管理課"
+   "大門・塩川ダム管理事務所 塩川ダム管理課"
   ],
   "card_notes": [],
   "url": "https://www.pref.yamanashi.jp/dam-dmskkn/92021224905.html",
-  "w01": "d993"
+  "w01": "d993",
+  "ver": "2"
  },
  {
-  "no": 249,
+  "no": 265,
   "name": "広瀬ダム",
   "pref": "山梨県",
   "river": "笛吹川",
@@ -1216,10 +1313,11 @@
   ],
   "card_notes": [],
   "url": "https://www.pref.yamanashi.jp/damu-hrkt/index.html",
-  "w01": "d995"
+  "w01": "d995",
+  "ver": "1"
  },
  {
-  "no": 250,
+  "no": 266,
   "name": "西山ダム",
   "pref": "山梨県",
   "river": "早川",
@@ -1228,26 +1326,29 @@
   ],
   "card_notes": [],
   "url": "http://www.pref.yamanashi.jp/hayakawa-h/",
-  "w01": "d1003"
+  "w01": "d1003",
+  "ver": "1"
  },
  {
-  "no": 251,
+  "no": 267,
   "name": "上日川ダム",
   "pref": "山梨県",
   "river": "日川",
   "card_places": [
    "やまと天目山温泉",
-   "道の駅　甲斐大和"
+   "道の駅 甲斐大和"
   ],
   "card_notes": [
+   "冬期は閉鎖・配布休止あり",
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
   "url": "①\nhttp://www.daibosatsu-kankou.com/facility/yamato_tenmoku_hotspring.php\n\n②\nhttps://kaiyamato.com/",
-  "w01": "d996"
+  "w01": "d996",
+  "ver": "1"
  },
  {
-  "no": 388,
+  "no": 410,
   "name": "長島ダム",
   "pref": "静岡県",
   "river": "大井川",
@@ -1257,37 +1358,40 @@
   ],
   "card_notes": [],
   "url": "①\nhttps://www.cbr.mlit.go.jp/nagashima/\n\n②\nhttps://www.cbr.mlit.go.jp/nagashima/public/index.html",
-  "w01": "d1179"
+  "w01": "d1179",
+  "ver": "2"
  },
  {
-  "no": 389,
+  "no": 411,
   "name": "太田川ダム",
   "pref": "静岡県",
   "river": "太田川",
   "card_places": [
-   "太田川ダム管理所",
-   "アクティ森"
+   "太田川ダム管理所"
   ],
   "card_notes": [],
-  "url": "①\nhttp://doboku.pref.shizuoka.jp/desaki/ootagawa1/",
-  "w01": "d1190"
+  "url": "http://doboku.pref.shizuoka.jp/desaki/ootagawa1/",
+  "w01": "d1190",
+  "ver": "1"
  },
  {
-  "no": 390,
+  "no": 412,
   "name": "奥野ダム",
   "pref": "静岡県",
   "river": "伊東大川",
   "card_places": [
-   "道の駅「伊東マリンタウン」",
-   "観光案内所",
+   "道の駅「伊東マリンタウン」観光案内所",
    "奥野ダム管理所"
   ],
-  "card_notes": [],
+  "card_notes": [
+   "配布時にダムの写真提示が必要"
+  ],
   "url": "①\nhttps://itomarinetown.co.jp/\n\n②\nhttp://www.okunodam.jp/",
-  "w01": "d1170"
+  "w01": "d1170",
+  "ver": "2"
  },
  {
-  "no": 391,
+  "no": 413,
   "name": "井川ダム",
   "pref": "静岡県",
   "river": "大井川",
@@ -1296,24 +1400,27 @@
   ],
   "card_notes": [],
   "url": "https://www.chuden.co.jp/kids/pr/ikawa-pr/",
-  "w01": "d1177"
+  "w01": "d1177",
+  "ver": "1"
  },
  {
-  "no": 392,
+  "no": 414,
   "name": "青野大師ダム",
   "pref": "静岡県",
   "river": "鈴野川",
   "card_places": [
-   "道の駅",
-   "「下賀茂温泉　湯の花」",
-   "（南伊豆町観光協会）"
+   "道の駅「下賀茂温泉 湯の花」（南伊豆町観光協会）",
+   "下田土木事務所"
   ],
-  "card_notes": [],
+  "card_notes": [
+   "配布時にダムの写真提示が必要"
+  ],
   "url": "http://www.pref.shizuoka.jp/kensetsu/ke-810/aono.html",
-  "w01": "d1171"
+  "w01": "d1171",
+  "ver": "1"
  },
  {
-  "no": 393,
+  "no": 415,
   "name": "大倉川農地防災ダム",
   "pref": "静岡県",
   "river": "大倉川",
@@ -1325,14 +1432,16 @@
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
-  "url": "①\nhttps://www.pref.shizuoka.jp/sangyoshigoto/norinjimusho/fujinorin/1004180/1033977.html\n\n②\nhttp://fujimilkland.com",
+  "url": "①\nhttps://www.pref.shizuoka.jp/sangyoshigoto/norinjimusho/fujinorin/1067069/index.html\n\n②\nhttp://fujimilkland.com",
   "pos": [
    35.30286,
    138.56959
-  ]
+  ],
+  "sid": "dk393",
+  "ver": "1"
  },
  {
-  "no": 394,
+  "no": 416,
   "name": "佐久間ダム",
   "pref": "静岡県",
   "river": "天竜川",
@@ -1341,55 +1450,58 @@
   ],
   "card_notes": [],
   "url": "http://www.jpower.co.jp/damcard/sakuma.html",
-  "w01": "d1200"
+  "w01": "d1200",
+  "ver": "1.1"
  },
  {
-  "no": 395,
+  "no": 417,
   "name": "秋葉ダム",
   "pref": "静岡県",
   "river": "天竜川",
   "card_places": [
-   "龍山保健センター内　龍山入浴施設「やすらぎの湯」受付カウンター"
+   "龍山保健センター内 龍山入浴施設「やすらぎの湯」受付カウンター"
   ],
   "card_notes": [],
   "url": "http://www.jpower.co.jp/damcard/akiha.html",
-  "w01": "d1212"
+  "w01": "d1212",
+  "ver": "1"
  },
  {
-  "no": 396,
+  "no": 418,
   "name": "畑薙第一ダム",
   "pref": "静岡県",
   "river": "大井川",
   "card_places": [
-   "静岡市・南アルプス赤石温泉",
-   "白樺荘"
+   "静岡市・南アルプス赤石温泉白樺荘"
   ],
   "card_notes": [
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
   "url": "https://www.chuden.co.jp/energy/renew/ren_setsubi/water/damcard/",
-  "w01": "d1174"
+  "w01": "d1174",
+  "ver": "1"
  },
  {
-  "no": 397,
+  "no": 419,
   "name": "大間ダム",
   "pref": "静岡県",
   "river": "寸又川",
   "card_places": [
-   "南アルプス山岳図書館・観光案内所",
+   "南アルプス山岳図書館",
    "寸又峡観光案内所",
-   "翠紅苑"
+   "寸又峡プロムナードコース入口ゲート"
   ],
   "card_notes": [
    "配布場所はダムから離れています",
    "配布時にダムの写真提示が必要"
   ],
   "url": "https://www.chuden.co.jp/energy/renew/ren_setsubi/water/damcard/",
-  "w01": "d1183"
+  "w01": "d1183",
+  "ver": "1"
  },
  {
-  "no": 399,
+  "no": 421,
   "name": "船明ダム",
   "pref": "静岡県",
   "river": "天竜川",
@@ -1398,10 +1510,11 @@
   ],
   "card_notes": [],
   "url": "http://www.jpower.co.jp/damcard/funagira.html",
-  "w01": "d1201"
+  "w01": "d1201",
+  "ver": "1"
  },
  {
-  "no": 400,
+  "no": 422,
   "name": "水窪ダム",
   "pref": "静岡県",
   "river": "戸中川",
@@ -1411,6 +1524,7 @@
   ],
   "card_notes": [],
   "url": "http://www.jpower.co.jp/damcard/misakubo.html",
-  "w01": "d1202"
+  "w01": "d1202",
+  "ver": "1"
  }
 ]

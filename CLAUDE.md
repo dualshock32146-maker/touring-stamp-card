@@ -10,11 +10,12 @@
 - `index.html` — 配信される本体。**直接編集しない**。`tools/template.html` から生成する
 - `tools/template.html` — アプリ本体（HTML/CSS/JS、Leaflet 1.9.4）。`__DATA__` にスポットデータが埋め込まれる
 - `data/spots.json` — 全スポット（id, c=カテゴリ m道の駅/d ダム/f 牧場, n名前, p都県, t市町村, la/lo座標, r判定半径m, x補足, k ダムカード配布情報, u公式URL）
-- `data/damcards.json` — 対象ダム一覧。国交省「ダムカード配布場所一覧」（2026年1月16日版 xlsx）のうち対象都県のもの＝見学者を受け入れているダムだけを採用。湖沼・水路・調節池は除外、田代ダム（一般車通行不可の林道の先）も除外。`w01` があれば国土数値情報W01の属性・座標を使う
-- `data/ranches.json` — 手動選定した観光牧場リスト（id固定・名前・住所・座標・注意書き note）。2026年11月に営業状況を確認済み（赤城クローネンベルクは2017年閉園のため除外）
+- `data/damcards.json` — 対象ダム一覧。国交省「ダムカード配布場所一覧」（2026年1月16日版 xlsx で選定、配布場所・注意は2026年10月1日版で更新）のうち対象都県のもの＝見学者を受け入れているダムだけを採用。湖沼・水路・調節池は除外、田代ダム（一般車通行不可の林道の先）も除外。`w01` があれば国土数値情報W01の属性・座標を使う
+- `data/ranches.json` — 手動選定した観光牧場リスト（id固定・名前・住所・座標・注意書き note）。2026年11月に営業状況を確認済み、12月に閉園・新規開業の情報がないことを再確認（赤城クローネンベルクは2017年閉園のため除外）
 - `data/yomi.json` — 検索用の読み（名前→ひらがな。道の駅は「道の駅」を除いた名前がキー、複数の読みは `|` 区切り）。名前がかなだけのものは不要。手で校正済み。build_html.py が spots に `y` として付ける
 - `data/michi_updates.json` — P35-18（2018年）以降の道の駅の変化（新規 add・改名 rename・登録終了 closed）。国交省「道の駅」一覧 list.xlsx と公式サイトの座標で確認（2026年12月）。新しい駅の id は公式サイト views 番号に mv を付けたもの（例 mv22524）で、既存の m○○ はずらさない。登録終了の駅は `z:1` を付け、記録がある場合だけ表示・集計
 - `tools/michi_updates.py` — michi_updates.json を spots に反映（build_data.py から呼ぶ。単体実行で data/spots.json をその場で更新できる）
+- `tools/update_damcards.py` — ダムカード一覧の新しい版（xlsx）で damcards.json の配布場所・注意と spots.json の k を更新。一覧の番号は版ごとにずれるので、W01 と対応しないダム（dk○○）は `sid` でidを固定している（build_data.py も sid を優先）
 - `tools/fetch_sources.sh` — 国土数値情報（道の駅P35-18、ダムW01-14）をraw/へ取得
 - `tools/build_data.py` — raw/・damcards.json・ranches.json から data/spots.json を生成（対象都県はファイル内の `P`）
 - `tools/geocode_ranches.py` — 牧場リストを住所から座標化（地理院API＋Nominatim）

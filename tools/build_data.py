@@ -34,7 +34,7 @@ for d in json.load(open(root/'data/damcards.json',encoding='utf-8')):
   if 'w01' in d:
     w=W[d['w01']]; sid=d['w01']; t,la,lo,x=w['t'],w['la'],w['lo'],w['x']
   else:
-    sid='dk%d'%d['no']; t=''; la,lo=d['pos']; x=''
+    sid=d.get('sid') or 'dk%d'%d['no']; t=''; la,lo=d['pos']; x=''  # 一覧の番号は版でずれるので sid を優先
   k='ダムカード配布：'+'、'.join(d['card_places'])
   if d['card_notes']: k+='（'+'／'.join(d['card_notes'])+'）'
   out.append({'id':sid,'c':'d','n':d['name'],'p':d['pref'],'t':t,'la':la,'lo':lo,'r':800,'x':x,'k':k,'rv':d['river'] or ''})
