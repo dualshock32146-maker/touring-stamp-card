@@ -17,6 +17,9 @@
 - `tools/build_data.py` — raw/・damcards.json・ranches.json から data/spots.json を生成（対象都県はファイル内の `P`）
 - `tools/geocode_ranches.py` — 牧場リストを住所から座標化（地理院API＋Nominatim）
 - `tools/build_html.py` — template + spots.json → index.html
+- `js/route.js` — 「旅程」タブのルート設計（旧リポジトリ tokyo-touring-route を統合）。ビルド不要でそのまま配信。本体が公開する `window.G`（SPOTS・visits・openSpot・getWx など）を使い、`window.ROUTE` を本体に返す
+- `js/sights.js` — ルート候補用の都内の名所・温泉など（道の駅八王子滝山・小河内ダムは御朱印側のデータを使い、旧id は `SIGHT_ALIAS` で読み替え）。出発地 `STARTS` もここ
+- `js/shutoko.js` — 首都高の出入口・JCT（OpenStreetMap）
 
 ## 更新手順
 
@@ -39,3 +42,4 @@ python3 tools/build_html.py
 - spotのidは道の駅=P35の行番号（m123）、ダム=W01の行番号（d530）またはダムカード番号（dk220）、牧場=ranches.jsonのid（f0）。データを作り直すとidがずれて既存の記録と対応しなくなるので、作り直すときはid対応に注意
 - 地図: 標準はOpenStreetMapタイル、切替で地理院（標準/淡色/航空写真）。Googleマップのタイルは規約上使わない
 - 利用者はスマホ中心。タップ領域は大きめに、文言は日本語
+- ルート設計: 経路はValhalla（FOSSGIS公開サーバー、motorcycle）。区間ごとに下道／高速を切替、首都高は出入口指定。信号の数はOverpass。各地点の到着時刻の天気はOpen-Meteo（地図タブと同じ getWx、7日先まで）。渋滞はTomTomキー（任意・端末保存 `goshuin-tomtom`）があれば所要時間に反映、なければ外部サイトへの導線。行程と保存ルートは localStorage `goshuin-route`（旧アプリの `ttr.v1` があれば初回に引き継ぐ）

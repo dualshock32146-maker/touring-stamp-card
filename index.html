@@ -64,7 +64,7 @@ header{position:relative}
 .leaflet-control-layers-toggle{width:44px!important;height:44px!important}
 .leaflet-control-layers label{padding:6px 2px}
 .me{width:16px;height:16px;border-radius:50%;background:#2b7de9;border:3px solid #fff;box-shadow:0 0 0 6px #2b7de933}
-nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:500}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:500}
 nav button{border:0;background:none;padding:8px 0 10px;min-height:52px;font-size:12px;color:var(--sub);display:grid;justify-items:center;gap:2px;cursor:pointer}
 nav button b{font:900 17px "Zen Old Mincho",serif}
 nav button[aria-current=true]{color:var(--acc)}
@@ -137,6 +137,77 @@ textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius
 .wxw{margin-top:6px;font-size:13px;font-weight:700;color:var(--acc)}
 .links a{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:8px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 .links a span{font-size:12px;color:var(--sub)}
+/* ルート設計 */
+.rt{display:flex;flex-direction:column;min-height:100%}
+.rmap{position:relative;height:46vh;min-height:260px;flex:none}
+#rmap{position:absolute;inset:0;background:var(--bg)}
+.rtool{position:absolute;z-index:450;left:8px;right:56px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.rtool button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:0;background:var(--paper);color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 1px 6px #0003;cursor:pointer}
+.rtool button[aria-pressed=true]{background:var(--acc);color:#fff}
+.rradar{position:absolute;z-index:450;left:8px;top:8px;margin-left:44px;background:var(--paper);border-radius:999px;box-shadow:0 2px 8px #0003;padding:4px 10px;font-size:12px}
+.rpanel{flex:1;background:var(--bg)}
+.rtabs{display:flex;position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
+.rtabs button{flex:1;min-height:46px;border:0;background:none;border-bottom:3px solid transparent;font-weight:700;color:var(--sub);cursor:pointer}
+.rtabs button[aria-current=true]{color:var(--ink);border-color:var(--acc)}
+.rpane{display:none;padding:12px 14px 28px}.rpane.on{display:block}
+.rstat{margin:0;font-size:13px;padding:8px 14px;background:color-mix(in srgb,var(--d) 10%,transparent);color:var(--ink)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sum div{display:flex;flex-direction:column}
+.sum b{font:900 22px/1.15 "Zen Old Mincho",serif;white-space:nowrap;font-variant-numeric:tabular-nums}.sum b small{font:700 12px "Noto Sans JP";margin-left:2px}
+.sum span{font-size:12px;color:var(--sub)}
+.rwarn{margin:10px 0 0;font-size:13px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--ink)}.rwarn:empty{display:none}
+.rset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.rf{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:3px}
+.rpanel select,.rpanel input[type=time],.rpanel input[type=text],.rpanel input[type=password],.rpanel input[type=search]{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--paper);width:100%;font-size:16px}
+.rchk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}.rchk input{width:20px;height:20px;accent-color:var(--acc)}
+ol.stops{list-style:none;margin:0;padding:0}
+.stops li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.stops .n{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.stops .n.s{border-radius:6px;background:var(--ink);color:var(--bg)}.stops .n.h{border-radius:6px;background:#2b6fd6;font-size:11px}
+.stops b{display:block;font-size:15px;line-height:1.3}
+.stops small{display:block;color:var(--sub);font-size:12px}
+.stops .ops{grid-column:2;display:flex;gap:4px}
+.ops button,.ops select{height:36px!important;min-height:0!important;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:14px;padding:0 8px;min-width:40px;width:auto!important;cursor:pointer}
+.leg{grid-column:1/3;font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-left:40px}
+.leg .busy{color:var(--acc);font-weight:700}
+.hwt{min-height:30px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center}
+.hwt[aria-pressed=true],.hwt.on{background:#2b6fd6;border-color:#2b6fd6;color:#fff}
+.rwx{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;background:var(--line);color:var(--ink)}
+.rwx.rain{background:color-mix(in srgb,var(--d) 22%,transparent);font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:baseline}
+.rbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.rbtns .btn{flex:1 1 auto;min-height:44px;font-size:14px}
+.rpanel h3{font:900 16px "Zen Old Mincho",serif;margin:18px 0 6px}
+.note{font-size:12px;color:var(--sub);margin:6px 0 0}
+.rpanel .empty{padding:12px 0;text-align:left;font-size:14px}
+.sv{display:inline-flex;gap:2px}
+.sv button{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-size:13px;cursor:pointer}
+#saved{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--paper)}
+.card.in{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.card h4{margin:0 0 2px;font-size:15px;line-height:1.35}
+.card .c{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .c i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.card p{margin:4px 0 8px;font-size:13px;color:var(--sub)}
+.card .ph{font-size:13px;margin:4px 0 8px;padding-left:8px;border-left:3px solid #0f8a8a}
+.card .r{display:flex;gap:6px;margin-top:8px}.card .r button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:13px;cursor:pointer}
+.card .r .add{flex:1;font-weight:700}.card.in .r .add{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cand{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--paper)}
+.cand h4{margin:0;font:900 17px "Zen Old Mincho",serif}.cand .m{font-size:13px;color:var(--sub);margin:2px 0 6px}
+.cand ol{margin:0 0 10px;padding-left:20px;font-size:14px}
+.cand .btn{width:100%}
+#aMoods,#cats{flex-wrap:wrap;margin:6px 0 10px}
+.sh{border:1.5px solid #2b6fd6;border-radius:12px;padding:12px;margin-top:10px;display:none}.sh.on{display:block}
+.rpin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#b8322a;color:#fff;font:700 12px "Noto Sans JP",sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+.rpin.s span{border-radius:6px;background:#24211d}.rpin.h span{border-radius:6px;background:#2b6fd6;font-size:10px}
+.leaflet-div-icon.rpin{background:none;border:0}
+.pp-add,.pp-info{min-height:36px;padding:0 10px;border-radius:8px;border:0;background:#b8322a;color:#fff;font-weight:700;cursor:pointer}
+.pp-info{background:#6d655a}
+@media(min-width:900px){
+ .rt{flex-direction:row;height:100%}
+ .rmap{height:auto;flex:1}
+ .rpanel{width:430px;flex:none;overflow-y:auto;border-left:1px solid var(--line)}
+}
 </style>
 </head>
 <body>
@@ -155,6 +226,86 @@ textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius
 </header>
 <main>
   <section class="view on" id="v-map"><div id="map"></div><button class="fab" id="locate" aria-label="現在地"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="fab tr" id="traffic" aria-label="この辺りの渋滞情報">渋滞</button><div class="radar" id="radarTime"></div></section>
+  <section class="view" id="v-route"><div class="rt">
+    <div class="rmap"><div id="rmap"></div><div class="rradar" id="rRadar" hidden></div>
+      <div class="rtool"><button id="rPick" aria-pressed="false">地図から地点を追加</button><button id="rTrafficInfo">渋滞情報を見る</button><button id="rTraffic" aria-pressed="false">渋滞レイヤー</button><button id="rScan">展望スポットを探す</button></div></div>
+    <div class="rpanel">
+      <div class="rtabs" id="rtabs" aria-label="ルート設計"><button data-tab="route" aria-current="true">行程</button><button data-tab="spots" aria-current="false">候補</button><button data-tab="auto" aria-current="false">おまかせ</button><button data-tab="conf" aria-current="false">設定</button></div>
+      <p class="rstat" id="rStatus" hidden></p>
+      <section class="rpane on" id="p-route">
+        <div class="sum">
+          <div><b id="sKm">0<small>km</small></b><span>走行距離</span></div>
+          <div><b id="sTime">0:00</b><span>所要（休憩込み）</span></div>
+          <div><b id="sEnd">--:--</b><span id="sEndL">帰着</span></div>
+          <div><b id="sSig">-</b><span>信号（下道）</span></div>
+          <div><b id="sDelay">-</b><span>渋滞による遅れ</span></div>
+          <div><b id="sHw">0<small>km</small></b><span>高速区間</span></div>
+        </div>
+        <p class="rwarn" id="rWarn"></p>
+        <div class="rset">
+          <label class="rf">出発地<select id="start"></select></label>
+          <label class="rf">出発時刻<input type="time" id="dep" value="09:00"></label>
+          <label class="rf">出発日<select id="day"><option value="0">今日</option><option value="1">明日</option><option value="2">あさって</option><option value="3">3日後</option><option value="4">4日後</option><option value="5">5日後</option><option value="6">6日後</option></select></label>
+          <label class="rchk" style="align-self:end"><input type="checkbox" id="loop" checked>出発地に戻る</label>
+        </div>
+        <p class="note" style="margin:0 0 6px">区間ごとの「下道／高速」ボタンで、その区間に高速道路を使うかを切り替えられます。各地点には到着時刻の天気予報が出ます。</p>
+        <ol class="stops" id="stops"></ol>
+        <div class="rbtns">
+          <button class="btn" id="addSh" style="border-color:#2b6fd6;color:#2b6fd6">＋ 首都高区間</button>
+          <button class="btn ghost" id="opt">近い順に並べ替え</button>
+          <button class="btn ghost" id="undo">元に戻す</button>
+          <button class="btn ghost" id="clr">クリア</button>
+        </div>
+        <div class="sh" id="shBox">
+          <b style="font-size:14px">首都高区間を追加</b>
+          <p class="note" style="margin:2px 0 8px">入口と出口を選ぶと、この区間だけ首都高を使います。周回したいときは経由JCTを足してください（例：C1なら江戸橋JCT・谷町JCTなど）。</p>
+          <label class="rf">入口<input type="search" id="shIn" list="rampList" placeholder="例：高松"></label>
+          <label class="rf" style="margin-top:6px">経由（JCT・PA、任意・カンマ区切り）<input type="text" id="shVia" placeholder="例：辰巳JCT, 有明JCT"></label>
+          <label class="rf" style="margin-top:6px">出口<input type="search" id="shOut" list="rampList" placeholder="例：板橋本町"></label>
+          <datalist id="rampList"></datalist>
+          <div class="rbtns"><button class="btn pri" id="shOk">この区間を追加</button><button class="btn ghost" id="shCancel">閉じる</button></div>
+          <p class="note" id="shMsg"></p>
+        </div>
+        <h3>ナビ・ファイルに渡す</h3>
+        <div class="rbtns" style="margin-top:0" id="gmLinks"></div>
+        <div class="rbtns"><button class="btn ghost" id="gpx">GPXを保存</button><button class="btn ghost" id="rCopy">行程をコピー</button></div>
+        <p class="note">Googleマップは区間ごとの「高速なし」を指定できないため、ナビ上で経路が変わることがあります。走るルートを確実に再現したいときは、GPXをナビアプリに読み込んでください。</p>
+        <h3>保存したルート</h3>
+        <div style="display:flex;gap:6px"><input type="text" id="sname" placeholder="ルート名" maxlength="40"><button class="btn" id="save" style="flex:0 0 auto">保存</button></div>
+        <div id="saved"></div>
+      </section>
+      <section class="rpane" id="p-spots">
+        <div class="chips" id="cats"></div>
+        <input type="search" id="rq" placeholder="名前・キーワードで絞り込み" autocomplete="off">
+        <p class="note" id="rSortNote"></p>
+        <div id="grid" style="margin-top:10px"></div>
+      </section>
+      <section class="rpane" id="p-auto">
+        <p style="margin:0 0 10px;font-size:14px">使える時間と雰囲気を選ぶと、道の駅・ダム・牧場と都内の名所から周回ルートの候補を3つ作ります。選んだあと、実際の道路で距離と時間を計算し直します。</p>
+        <label class="rf">使える時間（休憩込み）<select id="aHours"></select></label>
+        <label class="rf" style="margin-top:8px">雰囲気・行き先（複数OK）</label>
+        <div class="chips" id="aMoods"></div>
+        <label class="rchk"><input type="checkbox" id="aNew" checked>未獲得の御朱印を優先する</label>
+        <label class="rchk"><input type="checkbox" id="aHw">遠い区間は高速道路を使う</label>
+        <label class="rchk"><input type="checkbox" id="aPhoto">写真スポットを優先する</label>
+        <div class="rbtns"><button class="btn pri" id="aGo">候補を出す</button></div>
+        <div id="aOut" style="margin-top:12px"></div>
+      </section>
+      <section class="rpane" id="p-conf">
+        <h3 style="margin-top:0">渋滞データ（TomTom・任意）</h3>
+        <p class="note" style="margin:0 0 8px">TomTom Developer Portal で無料のAPIキーを取得して貼ると、渋滞レイヤーと、出発日時の予測渋滞を反映した所要時間が使えます。キーはこのブラウザにだけ保存されます。キーがなくても「渋滞情報を見る」からGoogleマップ・JARTICなどで確認できます。</p>
+        <input type="password" id="ttKey" placeholder="TomTom APIキー" autocomplete="off">
+        <div class="rbtns"><button class="btn" id="ttSave">保存</button><button class="btn ghost" id="ttDel">削除</button></div>
+        <p class="note" id="ttMsg"></p>
+        <h3>ルート画面の地図</h3>
+        <select id="rbase"><option value="pale">地理院 淡色地図</option><option value="std">地理院 標準地図</option><option value="photo">地理院 航空写真</option><option value="osm">OpenStreetMap</option></select>
+        <h3>走り方</h3>
+        <label class="rf">渋滞データがないときの時間の見積もり<select id="pace"><option value="0.9">のんびり（遅め）</option><option value="1" selected>ふつう</option><option value="1.1">きびきび</option></select></label>
+        <h3>データの出典</h3>
+        <p class="note">ルート検索：Valhalla（FOSSGIS）。信号・展望スポット・首都高出入口：OpenStreetMap（Overpass API）。天気：Open-Meteo。雨雲：気象庁。渋滞：TomTom。都内の名所の座標は概略で、営業時間や二輪の通行規制は出発前に確認してください。</p>
+      </section>
+    </div>
+  </div></section>
   <section class="view" id="v-book"><div class="wrap">
     <h3>御朱印帳</h3><p class="lead" id="bookLead"></p>
     <div class="seg" id="bookSeg"></div>
@@ -168,12 +319,13 @@ textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius
       <h3 style="font-size:16px">記録のバックアップ</h3>
       <p class="lead">記録はこの端末のブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください（写真も含みます）。</p>
       <div class="row"><button class="btn" id="exp">書き出す</button><label class="btn ghost">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div>
-      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）。ダムは国交省「ダムカード配布場所一覧」（2026年1月時点）に載る見学可能なもの。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
+      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します（ルート設計ではTomTomのキーがあれば所要時間に反映）。<br>ルート検索：Valhalla（FOSSGIS）／信号・首都高出入口・展望スポット：OpenStreetMap（Overpass API）。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）。ダムは国交省「ダムカード配布場所一覧」（2026年1月時点）に載る見学可能なもの。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
     </div>
   </div></section>
 </main>
 <nav>
   <button data-v="map" aria-current="true"><b>地図</b>さがす</button>
+  <button data-v="route"><b>旅程</b>ルート設計</button>
   <button data-v="book"><b>帳面</b>あつめた印</button>
   <button data-v="stat"><b>達成</b>都県別</button>
 </nav>
@@ -241,11 +393,13 @@ BASE[baseName].addTo(map);
 /* 雨雲レーダー（気象庁 高解像度降水ナウキャスト）。最新時刻を targetTimes から取る */
 const radar=L.tileLayer('',{opacity:.65,maxNativeZoom:10,minNativeZoom:4,maxZoom:19,zIndex:5,attribution:'雨雲：<a href="https://www.jma.go.jp/bosai/nowc/" target="_blank">気象庁</a>'});
 let radarTimer=null;
+async function radarLatest(){
+  const r=await fetch('https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N1.json',{cache:'no-store'});const a=await r.json();
+  const t=a.map(x=>x.basetime).sort().pop();
+  const d=new Date(Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12)));
+  return{url:`https://www.jma.go.jp/bosai/jmatile/data/nowc/${t}/none/${t}/surf/hrpns/{z}/{x}/{y}.png`,label:`雨雲 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} 時点`}}
 async function radarUpdate(){
-  try{const r=await fetch('https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N1.json',{cache:'no-store'});const a=await r.json();
-    const t=a.map(x=>x.basetime).sort().pop();radar.setUrl(`https://www.jma.go.jp/bosai/jmatile/data/nowc/${t}/none/${t}/surf/hrpns/{z}/{x}/{y}.png`);
-    const d=new Date(Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12)));
-    const e=$('#radarTime');e.textContent=`雨雲 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} 時点`;e.classList.add('on')
+  try{const r=await radarLatest();radar.setUrl(r.url);const e=$('#radarTime');e.textContent=r.label;e.classList.add('on')
   }catch(e){toast('雨雲レーダーを取得できませんでした')}}
 radar.on('add',()=>{radarUpdate();radarTimer=setInterval(radarUpdate,5*60e3);try{localStorage.setItem('goshuin-radar','1')}catch(_){}});
 radar.on('remove',()=>{clearInterval(radarTimer);$('#radarTime').classList.remove('on');try{localStorage.removeItem('goshuin-radar')}catch(_){}});
@@ -260,7 +414,7 @@ function drawMarkers(){
   for(const s of SPOTS){if(!shown(s))continue;const got=visits.has(s.id),col=CAT[s.c].c;
     L.circleMarker([s.la,s.lo],{renderer:rend,bubblingMouseEvents:false,radius:got?9:8,color:got?'#fff':col,weight:got?2.5:3,fillColor:got?col:'#fff',fillOpacity:1})
      .on('click',()=>openSpot(s.id)).addTo(layer)}
-  $('#count').textContent=`${visits.size} / ${SPOTS.length} 印`;drawLabels();
+  $('#count').textContent=`${visits.size} / ${SPOTS.length} 印`;drawLabels();window.ROUTE&&ROUTE.refresh();
 }
 /* ズーム11以上で画面内のスポット名を常時表示 */
 function drawLabels(){
@@ -287,21 +441,23 @@ map.on('click',()=>closeSheet());
    渋滞のリアルタイムデータは無償で地図に重ねられるものが無く、Googleのタイルは規約上使えないため、
    外部サイト（Googleマップの交通状況表示・JARTIC・ドラとら）を開く */
 const gTraffic=(la,lo,z)=>`https://www.google.com/maps/@?api=1&map_action=map&center=${la.toFixed(5)},${lo.toFixed(5)}&zoom=${z}&layer=traffic`;
-$('#traffic').addEventListener('click',()=>{const c=mePos?{lat:mePos.latitude,lng:mePos.longitude}:map.getCenter();
+function showTraffic(la,lo,z,where){
   cur=null;highlight(null);
-  body.innerHTML=`<h2>渋滞情報</h2><div class="meta">${mePos?'現在地':'地図の中心'}付近の交通状況を外部サイトで開きます</div>
+  body.innerHTML=`<h2>渋滞情報</h2><div class="meta">${esc(where)}の交通状況を外部サイトで開きます</div>
   <div class="links" style="margin-top:8px">
-  <a href="${gTraffic(c.lat,c.lng,Math.min(Math.max(map.getZoom(),11),15))}" target="_blank" rel="noopener"><b>Googleマップ</b><span>一般道・高速の混雑を色で表示 ›</span></a>
+  <a href="${gTraffic(la,lo,z)}" target="_blank" rel="noopener"><b>Googleマップ</b><span>一般道・高速の混雑を色で表示 ›</span></a>
   <a href="https://www.jartic.or.jp/" target="_blank" rel="noopener"><b>JARTIC 日本道路交通情報センター</b><span>渋滞・規制・通行止め ›</span></a>
   <a href="https://www.drivetraffic.jp/" target="_blank" rel="noopener"><b>ドラとら（NEXCO東日本）</b><span>高速道路の渋滞・規制 ›</span></a>
   <a href="https://www.c-ihighway.jp/" target="_blank" rel="noopener"><b>アイハイウェイ（NEXCO中日本）</b><span>東名・中央道など ›</span></a>
-  </div>`;sheet.classList.add('on')});
+  </div>`;sheet.classList.add('on')}
+$('#traffic').addEventListener('click',()=>{const c=mePos?{lat:mePos.latitude,lng:mePos.longitude}:map.getCenter();
+  showTraffic(c.lat,c.lng,Math.min(Math.max(map.getZoom(),11),15),mePos?'現在地付近':'地図の中心付近')});
 
 /* ---- 天気（Open-Meteo、キー不要。同じ地点は30分キャッシュ） ---- */
 const WX=c=>c==null?'－':c<=1?'晴':c<=3?'曇':c<=48?'霧':c<=57?'霧雨':c<=67?'雨':c<=77?'雪':c<=82?'雨':c<=86?'雪':'雷';
 const wxCache=new Map();
 async function getWx(la,lo){const k=la.toFixed(2)+','+lo.toFixed(2),h=wxCache.get(k);if(h&&Date.now()-h.t<30*60e3)return h.j;
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(3)}&longitude=${lo.toFixed(3)}&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=3&wind_speed_unit=ms`;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(3)}&longitude=${lo.toFixed(3)}&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7&wind_speed_unit=ms`;
   const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();wxCache.set(k,{t:Date.now(),j});return j}
 async function loadWx(s){
   const el=()=>cur===s.id?$('#wx'):null;
@@ -335,11 +491,12 @@ function openSpot(id){
   :`<div class="row"><button class="btn pri" id="check">御朱印をいただく</button><a class="btn" href="${nav}" target="_blank" rel="noopener">ナビで向かう</a>${s.u&&s.u.startsWith('https://')?`<a class="btn ghost" href="${esc(s.u)}" target="_blank" rel="noopener">公式情報</a>`:''}</div>
   <div class="msg" id="msg"></div><div id="form"></div>`}
   <div class="wx" id="wx"><h4>天気<span>読み込み中…</span></h4></div>
-  <div class="row"><a class="btn ghost" href="${gTraffic(s.la,s.lo,13)}" target="_blank" rel="noopener">周辺の渋滞を見る</a></div>`;
+  <div class="row"><a class="btn ghost" href="${gTraffic(s.la,s.lo,13)}" target="_blank" rel="noopener">周辺の渋滞を見る</a>${window.ROUTE?`<button class="btn ghost" id="toRoute">${ROUTE.has(id)?'ルートから外す':'ルートに追加'}</button>`:''}</div>`;
   sheet.classList.add('on');loadWx(s);
   if(v&&v.photo){const u=URL.createObjectURL(v.photo);const im=$('#gotImg');im.onload=()=>URL.revokeObjectURL(u);im.src=u}
   $('#check')?.addEventListener('click',()=>checkIn(s));
   $('#del')?.addEventListener('click',()=>confirmDel(s));
+  $('#toRoute')?.addEventListener('click',e=>{const on=ROUTE.toggle(id);e.target.textContent=on?'ルートから外す':'ルートに追加';toast(on?'ルートに追加しました（「道程」タブ）':'ルートから外しました')});
 }
 async function checkIn(s){
   const msg=$('#msg'),b=$('#check');b.disabled=true;msg.textContent='現在地を確認しています…';
@@ -416,12 +573,18 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sbox,.sres'))
 
 /* ---- タブ ---- */
 function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
-  $('#filters').style.display=v==='map'?'':'none';closeSheet();if(v==='map')setTimeout(()=>map.invalidateSize(),0)}
+  $('#filters').style.display=v==='map'?'':'none';$('.sbox').style.display=v==='route'?'none':'';closeSheet();if(v==='map')setTimeout(()=>map.invalidateSize(),0);
+  if(window.ROUTE){v==='route'?ROUTE.show():ROUTE.hide()}}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 
-openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{drawMarkers();renderBook();renderStat()});
+/* ルート設計（js/route.js）と共有する */
+window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLatest,getPos,norm,go};
+openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 }
 </script>
+<script src="js/sights.js"></script>
+<script src="js/shutoko.js"></script>
+<script src="js/route.js"></script>
 </body>
 </html>

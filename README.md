@@ -7,7 +7,8 @@ https://dualshock32146-maker.github.io/touring-stamp-card/
 - 地図で探す（種類・都県・未獲得で絞り込み）
 - 現地でGPS判定して「御朱印」を獲得（写真・メモ付き）
 - 帳面で集めた印を見返す／都県別の達成率
+- 旅程タブでツーリングルートを設計（道の駅・ダム・牧場・都内の名所を候補に、下道／高速・首都高区間、信号の数、到着時刻の天気、渋滞）。おまかせで未獲得の御朱印をめぐる周回ルート案も作れる
 
-データ出典: 国土数値情報（道の駅・ダム）、牧場は手動選定。地図: OpenStreetMap、地理院タイル。
+データ出典: 国土数値情報（道の駅・ダム）、牧場は手動選定。地図: OpenStreetMap、地理院タイル。ルート: Valhalla（FOSSGIS）、OpenStreetMap（Overpass）。天気: Open-Meteo、気象庁。渋滞: TomTom（任意）。
 
 更新手順は [CLAUDE.md](CLAUDE.md) を参照。
