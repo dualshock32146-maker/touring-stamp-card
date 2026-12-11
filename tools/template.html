@@ -569,14 +569,16 @@ function openSpot(id){
   $('#del')?.addEventListener('click',()=>confirmDel(s));
   $('#toRoute')?.addEventListener('click',e=>{const on=ROUTE.toggle(id);e.target.textContent=on?'ルートから外す':'ルートに追加';toast(on?'ルートに追加しました（「道程」タブ）':'ルートから外しました')});
 }
+// 獲得判定の半径。スマホのGPS誤差が数百mになることがあるので、どのスポットも最低2km（spots.json の r がそれより大きければ r）
+const JUDGE_MIN=2000,judgeR=s=>Math.max(s.r||0,JUDGE_MIN);
 async function checkIn(s){
   const msg=$('#msg'),b=$('#check');b.disabled=true;msg.textContent='現在地を測っています…';
   const manualBtn=(info)=>{$('#form').innerHTML='<div class="row"><button class="btn ghost" id="again">もう一度測る</button><button class="btn ghost" id="manual">手動で記録する</button></div>'+(info.dist!=null?'<div class="row"><button class="btn ghost" id="seeMe">現在地と登録位置を地図で見る</button></div>':'');
     $('#manual').onclick=()=>showForm(s,info);$('#again').onclick=()=>checkIn(s);
     if(info.dist!=null)$('#seeMe').onclick=()=>{closeSheet();go('map');showMe(mePos);map.fitBounds([[mePos.latitude,mePos.longitude],[s.la,s.lo]],{padding:[60,60],maxZoom:16})}};
   try{const c=await getPos(p=>{msg.textContent=`現在地を測っています…（誤差 約${fmtD(p.accuracy)}）`});showMe(c);const d=dist(c.latitude,c.longitude,s.la,s.lo);
-    if(d<=s.r+Math.min(c.accuracy||0,300)){msg.textContent=`到着を確認しました（${fmtD(d)}・誤差 約${fmtD(c.accuracy)}）。写真とひとことを残せます。`;showForm(s,{dist:d,lat:c.latitude,lon:c.longitude,manual:false})}
-    else{msg.innerHTML=`まだ少し遠いようです（登録位置まで約${fmtD(d)}・判定は${fmtD(s.r)}以内・現在地の誤差 約${fmtD(c.accuracy)}）。<br>${c.accuracy>300?'現在地の精度が低いようです。空の見える場所で「もう一度測る」を押すか、スマホの位置情報の設定で「位置情報の精度を改善（Wi-Fi・Bluetoothスキャン）」をオンにすると改善します。':'現地にいるのに判定されない場合は、スポットの登録位置がずれているかもしれません。下のボタンで地図で確かめられます。'}`;
+    const R=judgeR(s);if(d<=R+Math.min(c.accuracy||0,300)){msg.textContent=`到着を確認しました（${fmtD(d)}・誤差 約${fmtD(c.accuracy)}）。写真とひとことを残せます。`;showForm(s,{dist:d,lat:c.latitude,lon:c.longitude,manual:false})}
+    else{msg.innerHTML=`まだ少し遠いようです（登録位置まで約${fmtD(d)}・判定は${fmtD(R)}以内・現在地の誤差 約${fmtD(c.accuracy)}）。<br>${c.accuracy>300?'現在地の精度が低いようです。空の見える場所で「もう一度測る」を押すか、スマホの位置情報の設定で「位置情報の精度を改善（Wi-Fi・Bluetoothスキャン）」をオンにすると改善します。':'現地にいるのに判定されない場合は、スポットの登録位置がずれているかもしれません。下のボタンで地図で確かめられます。'}`;
       manualBtn({dist:d,lat:c.latitude,lon:c.longitude,manual:true})}
   }catch(e){msg.textContent=e.message;manualBtn({dist:null,manual:true})}
   b.disabled=false}
