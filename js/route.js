@@ -1,8 +1,8 @@
 'use strict';
-/* ルート設計（旧「都内ツーリング ルート設計」を御朱印帳に統合）
-   候補地：御朱印スポット（道の駅・ダム・牧場）＋都内の観光スポット（js/sights.js）＋地図で選んだ地点
+/* ルート設計（旧「都内ツーリング ルート設計」をツーリングスタンプカードに統合）
+   候補地：スタンプのスポット（道の駅・ダム・牧場）＋都内の観光スポット（js/sights.js）＋地図で選んだ地点
    ルート：Valhalla（FOSSGIS 公開サーバー、motorcycle）。区間ごとに下道／高速を選べる。首都高区間は出入口を指定
-   天気：Open-Meteo（御朱印帳と同じキャッシュ）で各地点の到着時刻の予報。渋滞：TomTom（任意キー）＋外部サイト
+   天気：Open-Meteo（地図タブと同じキャッシュ）で各地点の到着時刻の予報。渋滞：TomTom（任意キー）＋外部サイト
    G は index.html 本体が公開する共有オブジェクト */
 (() => {
 const G = window.G; if (!G) return;
@@ -73,7 +73,7 @@ function sunsetMin(date, lat, lng) {
   return 720 - 4 * lng - eq + 540 + 4 * ha;
 }
 
-/* ---------- candidates (御朱印スポット＋都内スポット) ---------- */
+/* ---------- candidates (スタンプのスポット＋都内スポット) ---------- */
 // key: 'g:m123' / 'spot:gate'
 function cand(key) {
   const [t, id] = key.split(':');
@@ -707,7 +707,7 @@ $('aGo').onclick = () => {
     const tags = [...new Set(c.route.flatMap(x => x.mood))].filter(m => !moods.length || moods.includes(m)).map(m => ALLMOODS[m]).join('／');
     let km = 0, hw = false, cur = s; [...c.route, s].forEach(x => { const e = estLeg(cur, x); km += e.km; hw = hw || e.hw; cur = x; });
     const ng = c.route.filter(x => x.t === 'g' && !x.got).length;
-    return `<div class="cand" data-i="${i}"><h4>案${i + 1}：${esc(far.name.replace(/（.*）/, ''))}まで</h4><div class="m"><span data-km="${i}">約${Math.round(km)}km</span>・約${fmt(c.tt)}（推定）${hw ? '・一部高速' : ''}${ng ? `・未獲得の御朱印${ng}か所` : ''}${tags ? '・' + esc(tags) : ''}</div><ol>${c.route.map(x => `<li><i class="dot" style="background:${x.color}"></i>${esc(x.name)}${x.photo ? ' 📷' : ''}${x.got ? ' <small>獲得済</small>' : ''}</li>`).join('')}</ol><div class="row" style="margin-top:0"><button class="btn ghost" data-p="${i}">地図で見る</button><button class="btn pri" data-c="${i}">このルートにする</button></div></div>`;
+    return `<div class="cand" data-i="${i}"><h4>案${i + 1}：${esc(far.name.replace(/（.*）/, ''))}まで</h4><div class="m"><span data-km="${i}">約${Math.round(km)}km</span>・約${fmt(c.tt)}（推定）${hw ? '・一部高速' : ''}${ng ? `・未獲得${ng}か所` : ''}${tags ? '・' + esc(tags) : ''}</div><ol>${c.route.map(x => `<li><i class="dot" style="background:${x.color}"></i>${esc(x.name)}${x.photo ? ' 📷' : ''}${x.got ? ' <small>獲得済</small>' : ''}</li>`).join('')}</ol><div class="row" style="margin-top:0"><button class="btn ghost" data-p="${i}">地図で見る</button><button class="btn pri" data-c="${i}">このルートにする</button></div></div>`;
   }).join('') + '<p class="note">直線距離からの推定です。案にカーソルを合わせる（スマホでは「地図で見る」）と地図にルートが出ます。「このルートにする」を押すと実際の道路で計算し直します。</p>';
 };
 /* 案のプレビュー：まず直線で結び、続けて実際の道路の形に置き換える */

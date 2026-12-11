@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ツーリング御朱印帳</title>
+<title>ツーリングスタンプカード</title>
 <meta name="theme-color" content="#b8322a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="御朱印帳">
+<meta name="apple-mobile-web-app-title" content="スタンプカード">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -15,9 +15,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@600;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: 旅先で押してもらう御朱印帳。静かで手仕事の気配、でも操作はきびきび。
+VOICE: 旅先で押すスタンプカード。静かで手仕事の気配、でも操作はきびきび。
 IDEA: 和紙の帳面＋朱肉の印。地図は旅程、印は記録。
-PICTURE: 全画面の地図と、獲得時にぽんと押される朱印。
+PICTURE: 全画面の地図と、獲得時にぽんと押されるスタンプ。
 COLOUR/TYPE: 和紙#f5efe2、墨#24211d、朱#b8322a、藍#24507a、若草#4f7d32。見出しZen Old Mincho、本文Noto Sans JP。
 LAYOUT: 上に絞り込み、下にタブ、詳細は下から出るシート。
 */
@@ -98,9 +98,19 @@ textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius
 .pics{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pics:empty{display:none}.pics img{width:84px;height:84px;object-fit:cover;border-radius:8px;cursor:zoom-in}
 .pic{position:relative}.pic button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .lb{position:fixed;inset:0;z-index:3000;background:#000e;display:none;place-items:center;padding:12px}.lb.on{display:grid}.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.ach{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--paper);display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub)}
+.ach b{font:900 14px "Zen Old Mincho",serif;color:var(--ink)}.ach.on{border-color:#c9a227;background:color-mix(in srgb,#c9a227 10%,var(--paper))}
+.ach.sec{border-style:dashed}.ach.sec b{color:var(--sub);letter-spacing:2px}.ach .rw{color:#9a7a12}.ach .bar{margin-top:3px;grid-template-columns:1fr auto;--c:#c9a227;font-size:11px}
+.tsel{min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px;padding:0 10px;max-width:100%}
+.achpop{position:fixed;inset:0;z-index:2500;background:#0007;display:none;place-items:center;padding:20px}.achpop.on{display:grid}
+.achpop>div{background:var(--paper);border:3px solid #c9a227;border-radius:16px;padding:20px 18px;max-width:340px;width:100%;text-align:center;animation:pop .35s ease-out}
+.achpop small{display:block;color:#9a7a12;font-weight:700;letter-spacing:1px}.achpop b{display:block;font:900 24px "Zen Old Mincho",serif;margin:8px 0 6px}.achpop p{margin:4px 0}.achpop .rw{color:#9a7a12;font-weight:700}.achpop .btn{margin-top:12px;width:100%}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+h1 .seal.gold{border-color:#c9a227;color:#c9a227;background:color-mix(in srgb,#c9a227 12%,transparent)}
 .page{position:relative}.times{position:absolute;top:6px;right:8px;font:700 11px "Noto Sans JP";font-style:normal;color:#fff;background:var(--acc);border-radius:999px;padding:1px 7px}
 :focus-visible{outline:3px solid #2b7de9;outline-offset:2px}
-/* 御朱印帳 */
+/* スタンプ帳 */
 .wrap{padding:16px 14px 24px;max-width:860px;margin:0 auto}
 .wrap h3{font:900 20px "Zen Old Mincho",serif;margin:6px 0 4px}
 .lead{color:var(--sub);font-size:13px;margin:0 0 14px}
@@ -236,7 +246,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 <body>
 <div class="app">
 <header>
-  <h1><span class="seal">印</span>ツーリング御朱印帳<small id="count"></small></h1>
+  <h1><span class="seal">印</span>ツーリングスタンプカード<small id="count"></small></h1>
   <div class="sbox"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="q" placeholder="名前・市町村でさがす" aria-label="スポットを検索" autocomplete="off" enterkeyhint="search"><button class="clr" id="qClr" aria-label="検索をクリア" hidden>×</button></div>
   <div class="chips" id="filters">
     <button class="chip" data-cat="m" style="--c:var(--m)" aria-pressed="true"><i></i>道の駅</button>
@@ -308,7 +318,7 @@ ol.stops{list-style:none;margin:0;padding:0}
         <label class="rf">使える時間（休憩込み）<select id="aHours"></select></label>
         <label class="rf" style="margin-top:8px">雰囲気・行き先（複数OK）</label>
         <div class="chips" id="aMoods"></div>
-        <label class="rchk"><input type="checkbox" id="aNew" checked>未獲得の御朱印を優先する</label>
+        <label class="rchk"><input type="checkbox" id="aNew" checked>未獲得のスポットを優先する</label>
         <label class="rchk"><input type="checkbox" id="aHw">遠い区間は高速道路を使う</label>
         <label class="rchk"><input type="checkbox" id="aPhoto">写真スポットを優先する</label>
         <div class="rbtns"><button class="btn pri" id="aGo">候補を出す</button></div>
@@ -328,7 +338,7 @@ ol.stops{list-style:none;margin:0;padding:0}
     </div>
   </div></section>
   <section class="view" id="v-book"><div class="wrap">
-    <h3>御朱印帳</h3><p class="lead" id="bookLead"></p>
+    <h3>スタンプ帳</h3><p class="lead" id="bookLead"></p>
     <div class="seg" id="bookSeg"></div>
     <div class="book" id="book"></div>
   </div></section>
@@ -336,6 +346,9 @@ ol.stops{list-style:none;margin:0;padding:0}
     <h3>達成率</h3><p class="lead">関東1都6県＋山梨・静岡</p>
     <div class="total" id="total"></div>
     <div id="prefs"></div>
+    <h3 style="margin-top:22px">実績</h3><p class="lead" id="achLead"></p>
+    <label class="f" for="title" style="margin:0 0 4px">称号（帳面に表示）</label><select id="title" class="tsel"></select>
+    <div class="achs" id="achs"></div>
     <div class="tools">
       <h3 style="font-size:16px">記録のバックアップ</h3>
       <p class="lead">記録はこの端末のブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください（写真も含みます）。</p>
@@ -354,6 +367,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="false"><div class="grab"></div><button class="sheetx" id="sheetX" aria-label="閉じる">×</button><div id="sheetBody"></div></div>
 <div class="stampfx" id="fx"></div>
+<div class="achpop" id="achPop" role="dialog" aria-live="polite"><div></div></div>
 <div class="lb" id="lb" role="dialog" aria-label="写真"><img alt="記録写真"></div>
 <div class="toast" id="toast"></div>
 <div class="dlg" id="dlg"><div><p id="dlgMsg"></p><div class="row"><button class="btn ghost" id="dlgNo">やめる</button><button class="btn pri" id="dlgYes">削除する</button></div></div></div>
@@ -416,7 +430,7 @@ function getPos(prog){return new Promise((ok,ng)=>{if(!navigator.geolocation)ret
   tm.push(setTimeout(()=>{if(best&&best.accuracy<=100)done()},6000),setTimeout(()=>{if((best&&best.accuracy<=300)||(!best&&rough))done()},12000),setTimeout(done,20000))})}
 function resize(file){return new Promise(ok=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(img.src);ok(b)},'image/jpeg',.82)};img.onerror=()=>ok(null);img.src=URL.createObjectURL(file)})}
 
-/* ---- 朱印SVG ---- */
+/* ---- スタンプSVG ---- */
 let stampSeq=0;
 function stamp(s,v,no){
   const pid='a'+(++stampSeq),col=CAT[s.c].c,rot=(hash(s.id)%11)-5;
@@ -426,7 +440,7 @@ function stamp(s,v,no){
   const ty=lines.length>1?[92,92+fs*1.15]:[100+fs*.35];
   const date=v?fmtDate(v.ts):'';
   return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(s.n)}のスタンプ"><g transform="rotate(${rot} 100 100)" fill="none" stroke="${col}" opacity=".9">
-  <circle cx="100" cy="100" r="92" stroke-width="6"/><circle cx="100" cy="100" r="80" stroke-width="1.5"/>
+  ${goldPrefs.has(s.p)?'<circle cx="100" cy="100" r="97" stroke="#c9a227" stroke-width="4"/><circle cx="100" cy="100" r="86" stroke="#c9a227" stroke-width="2"/>':''}<circle cx="100" cy="100" r="92" stroke-width="6"/><circle cx="100" cy="100" r="80" stroke-width="1.5"/>
   <path id="${pid}" d="M38 100a62 62 0 0 1 124 0" stroke="none"/>
   <text fill="${col}" stroke="none" font-family="Zen Old Mincho,serif" font-weight="900" font-size="15" letter-spacing="3"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(CAT[s.c].n)}・${esc(s.p.replace(/[都県]$/,''))}</textPath></text>
   ${lines.map((t,i)=>`<text x="100" y="${ty[i]}" fill="${col}" stroke="none" text-anchor="middle" font-family="Zen Old Mincho,serif" font-weight="900" font-size="${fs}">${esc(t)}</text>`).join('')}
@@ -641,18 +655,18 @@ function showForm(s,info){pendingPhotos=[];
     pendingPhotos.push(...(await Promise.all(fs.map(resize))).filter(Boolean));$('#save').disabled=false;draw()};
   $('#save').onclick=async()=>{const v={id:s.id,ts:Date.now(),memo:$('#memo').value.trim(),photos:pendingPhotos.slice(),...info};
     try{await putStamp(v)}catch(e){toast('保存できませんでした（写真が多すぎると保存できないことがあります）');return}
-    const no=(stamps.get(s.id)||[]).length;closeSheet();drawMarkers();renderBook();renderStat();press(s,v,no)}}
+    const no=(stamps.get(s.id)||[]).length;achRefresh(true);closeSheet();drawMarkers();renderBook();renderStat();press(s,v,no)}}
 function press(s,v,no){const fx=$('#fx');fx.innerHTML=stamp(s,v,no);fx.classList.add('on');if(navigator.vibrate)navigator.vibrate(40);setTimeout(()=>fx.classList.remove('on'),1300)}
 function confirmDel(s,v,i){$('#dlgMsg').textContent=`「${s.n}」の第${i+1}回（${fmtDate(v.ts)}）の記録を、写真・メモごと消しますか？`;$('#dlg').classList.add('on');
   $('#dlgNo').onclick=()=>$('#dlg').classList.remove('on');
-  $('#dlgYes').onclick=async()=>{$('#dlg').classList.remove('on');await delStamp(v);drawMarkers();renderBook();renderStat();toast('記録を消しました');openSpot(s.id)}}
+  $('#dlgYes').onclick=async()=>{$('#dlg').classList.remove('on');await delStamp(v);achRefresh(false);drawMarkers();renderBook();renderStat();toast('記録を消しました');openSpot(s.id)}}
 
 $('#lb').addEventListener('click',()=>$('#lb').classList.remove('on'));
 /* ---- 帳面 ---- */
 let bookCat='';
 function renderBook(){
   const list=[...stamps.entries()].filter(([id,a])=>byId[id]&&a.length&&(!bookCat||byId[id].c===bookCat)).map(([id,a])=>a[a.length-1]).sort((a,b)=>b.ts-a.ts);
-  $('#bookLead').textContent=visits.size?`${visits.size}か所・${nStamps()}回のスタンプを集めました`:'';
+  $('#bookLead').textContent=(titleName()?`称号「${titleName()}」 · `:'')+(visits.size?`${visits.size}か所・${nStamps()}回のスタンプを集めました`:'');
   $('#bookSeg').innerHTML=[['','すべて'],['m','道の駅'],['d','ダム'],['f','牧場']].map(([k,n])=>`<button class="chip" data-k="${k}" style="--c:${k?CAT[k].c:'var(--ink)'}" aria-pressed="${bookCat===k}">${n}</button>`).join('');
   $('#book').innerHTML=list.length?list.map(v=>{const s=byId[v.id],n=stamps.get(s.id).length;return `<div class="page" data-id="${s.id}" role="button" tabindex="0">${n>1?`<em class="times">${n}回</em>`:''}${stamp(s,v,n>1?n:0)}<p>${esc(s.n)}</p></div>`}).join('')
   :'<div class="empty">まだスタンプがありません。<br>地図からスポットを選んで、現地でスタンプを押しましょう。</div>'}
@@ -660,11 +674,66 @@ $('#bookSeg').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#book').addEventListener('click',e=>{const p=e.target.closest('.page');if(!p)return;const s=byId[p.dataset.id];go('map');map.setView([s.la,s.lo],13);openSpot(s.id)});
 
 /* ---- 達成率 ---- */
-function renderStat(){
+function renderStat(){renderAch();
   const cnt=(f)=>{const a=SPOTS.filter(s=>live(s)&&f(s));return[a.filter(s=>visits.has(s.id)).length,a.length]};
   $('#total').innerHTML=['m','d','f'].map(c=>{const[g,t]=cnt(s=>s.c===c);return `<div class="tot" style="--c:${CAT[c].c}"><span>${CAT[c].n}</span><b>${g}</b><span>/ ${t}（${t?Math.round(g/t*100):0}%）</span></div>`}).join('');
   $('#prefs').innerHTML=PREFS.map(p=>{const[g,t]=cnt(s=>s.p===p);
     return `<div class="pref"><h4>${p}<span>${g} / ${t}</span></h4>${['m','d','f'].map(c=>{const[a,b]=cnt(s=>s.p===p&&s.c===c);if(!b)return '';return `<div class="bar" style="--c:${CAT[c].c}"><span>${CAT[c].n}</span><div><i style="width:${a/b*100}%"></i></div><em>${a}/${b}</em></div>`}).join('')}</div>`}).join('')}
+
+
+/* ---- 実績（シークレットあり）----
+   スタンプの記録から毎回計算する（保存はしない）。localStorage goshuin-ach に、お知らせ済みの実績 seen と選んだ称号 title だけ持つ。
+   都県で10か所（スポットが10未満の都県は全部）→ その都県のスタンプが金の縁取り。九都県踏破 → ヘッダーの印が金色。
+   secret の実績は解除するまで名前と条件を伏せ、ヒントだけ出す */
+const PREF_NICK={'茨城県':'いばらき漫遊ライダー','栃木県':'とちぎ街道ライダー','群馬県':'上州からっ風ライダー','埼玉県':'彩の国ライダー','千葉県':'房総ライダー','東京都':'東京ライダー','神奈川県':'相州ライダー','山梨県':'甲斐路ライダー','静岡県':'駿遠豆ライダー'};
+const prefTot=p=>SPOTS.filter(s=>live(s)&&s.p===p).length;
+function achCtx(){const all=[];for(const a of stamps.values())for(const v of a)if(byId[v.id])all.push({v,s:byId[v.id]});
+  const gotS=[...new Set(all.map(x=>x.s.id))].map(id=>byId[id]),days=new Map();
+  all.forEach(x=>{const d=new Date(x.v.ts),k=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();if(!days.has(k))days.set(k,[]);days.get(k).push(x)});
+  return{all,gotS,days:[...days.values()],cnt:f=>gotS.filter(f).length}}
+const dayMax=(c,f)=>Math.max(0,...c.days.map(f));
+const hourOf=x=>new Date(x.v.ts).getHours();
+const ACH=[
+  ...PREFS.map(p=>{const need=Math.min(10,prefTot(p));return{id:'p10:'+p,name:PREF_NICK[p],desc:`${p}で${need}か所のスタンプ`,reward:`${p}のスタンプが金の縁取りに`,gold:p,prog:c=>[c.cnt(s=>s.p===p),need]}}),
+  {id:'m10',name:'道の駅ハンター',desc:'道の駅10か所',prog:c=>[c.cnt(s=>s.c==='m'),10]},
+  {id:'m50',name:'道の駅マスター',desc:'道の駅50か所',prog:c=>[c.cnt(s=>s.c==='m'),50]},
+  {id:'m100',name:'道の駅の主',desc:'道の駅100か所',prog:c=>[c.cnt(s=>s.c==='m'),100]},
+  {id:'d5',name:'ダムカード収集家',desc:'ダム5か所',prog:c=>[c.cnt(s=>s.c==='d'),5]},
+  {id:'d20',name:'ダム巡礼者',desc:'ダム20か所',prog:c=>[c.cnt(s=>s.c==='d'),20]},
+  {id:'f3',name:'牧場めぐり',desc:'牧場3か所',prog:c=>[c.cnt(s=>s.c==='f'),3]},
+  {id:'f10',name:'牧場の友',desc:'牧場10か所',prog:c=>[c.cnt(s=>s.c==='f'),10]},
+  {id:'n50',name:'スタンプ帳がぱんぱん',desc:'スタンプを合計50回',prog:c=>[c.all.length,50]},
+  {id:'s_reg',secret:1,name:'常連さん',hint:'お気に入りの場所、ありますか？',desc:'同じスポットで5回スタンプ',prog:c=>[Math.max(0,...[...stamps.values()].map(a=>a.length)),5]},
+  {id:'s_day5',secret:1,name:'鉄馬の一日',hint:'一日でたっぷり走ると…',desc:'1日で5か所のスタンプ',prog:c=>[dayMax(c,d=>new Set(d.map(x=>x.s.id)).size),5]},
+  {id:'s_pref3',secret:1,name:'県境ハンター',hint:'一日でいくつも県境を越えると…',desc:'1日で3つの都県のスタンプ',prog:c=>[dayMax(c,d=>new Set(d.map(x=>x.s.p)).size),3]},
+  {id:'s_trio',secret:1,name:'三種の神器',hint:'一日で、道の駅と、それから…',desc:'1日で道の駅・ダム・牧場のスタンプ',prog:c=>[dayMax(c,d=>new Set(d.map(x=>x.s.c)).size),3]},
+  {id:'s_onsen',secret:1,name:'湯けむりライダー',hint:'ひとっ風呂あびたい…',desc:'「温泉」「湯」の付く道の駅3か所',prog:c=>[c.cnt(s=>s.c==='m'&&/温泉|湯/.test(s.n)),3]},
+  {id:'s_dawn',secret:1,name:'夜明けのライダー',hint:'早起きは三文の徳',desc:'朝6時前にスタンプ',test:c=>c.all.some(x=>hourOf(x)<6)},
+  {id:'s_night',secret:1,name:'ミッドナイトライダー',hint:'夜はこれから',desc:'夜9時以降にスタンプ',test:c=>c.all.some(x=>hourOf(x)>=21)},
+  {id:'s_ny',secret:1,name:'初日の出ライダー',hint:'一年の計は…',desc:'元日にスタンプ',test:c=>c.all.some(x=>{const d=new Date(x.v.ts);return d.getMonth()===0&&d.getDate()===1})},
+  {id:'s_comp',secret:1,name:'完全制覇',hint:'ある都県を隅から隅まで…',desc:'どこかの都県の全スポットでスタンプ',test:c=>PREFS.some(p=>{const t=prefTot(p);return t>0&&c.cnt(s=>s.p===p)>=t})},
+  {id:'s_all',secret:1,name:'九都県踏破',hint:'すべての都県に足跡を…',desc:'9都県すべてでスタンプ',reward:'ヘッダーの印が金色に',prog:c=>[new Set(c.gotS.map(s=>s.p)).size,9]}];
+const achDone=(a,c)=>a.test?a.test(c):(([x,n])=>x>=n)(a.prog(c));
+let achSt=(()=>{try{return JSON.parse(localStorage.getItem('goshuin-ach'))}catch(e){return null}})();
+let achOn=new Set(),goldPrefs=new Set();
+// announce=true のとき、新しく解除した実績をお知らせする。初めて開いたとき（記録がなかった版からの更新を含む）は、すでに満たしているものを黙ってお知らせ済みにする
+function achRefresh(announce){const c=achCtx();achOn=new Set(ACH.filter(a=>achDone(a,c)).map(a=>a.id));
+  goldPrefs=new Set(ACH.filter(a=>a.gold&&achOn.has(a.id)).map(a=>a.gold));
+  $('h1 .seal').classList.toggle('gold',achOn.has('s_all'));
+  const first=!achSt;achSt=achSt||{seen:[],title:''};const seen=new Set(achSt.seen),fresh=[...achOn].filter(id=>!seen.has(id));
+  fresh.forEach(id=>seen.add(id));achSt.seen=[...seen];localStorage.setItem('goshuin-ach',JSON.stringify(achSt));
+  if(announce&&!first&&fresh.length)setTimeout(()=>achPop(fresh.map(id=>ACH.find(a=>a.id===id))),1400)}
+function achPop(q){const a=q.shift();if(!a)return;const d=$('#achPop');
+  d.querySelector('div').innerHTML=`<small>${a.secret?'シークレット実績を解除！':'実績を解除！'}</small><b>${esc(a.name)}</b><p>${esc(a.desc)}</p>${a.reward?`<p class="rw">ごほうび：${esc(a.reward)}</p>`:''}<p class="meta">達成タブで称号に設定できます</p><button class="btn pri">やった！</button>`;
+  d.classList.add('on');if(navigator.vibrate)navigator.vibrate([30,60,30]);d.querySelector('button').onclick=()=>{d.classList.remove('on');setTimeout(()=>achPop(q),250)}}
+const titleName=()=>{const a=ACH.find(a=>a.id===achSt?.title&&achOn.has(a.id));return a?a.name:''};
+function renderAch(){const c=achCtx(),n=achOn.size;
+  $('#achLead').textContent=`${n} / ${ACH.length} 解除（うちシークレット ${ACH.filter(a=>a.secret).length}）`;
+  $('#title').innerHTML='<option value="">称号なし</option>'+ACH.filter(a=>achOn.has(a.id)).map(a=>`<option value="${a.id}"${achSt?.title===a.id?' selected':''}>${esc(a.name)}</option>`).join('');
+  $('#achs').innerHTML=ACH.map(a=>{const on=achOn.has(a.id),pr=a.prog?a.prog(c):null;
+    if(!on&&a.secret)return `<div class="ach sec"><b>？？？</b><span>${esc(a.hint)}</span></div>`;
+    return `<div class="ach${on?' on':''}"><b>${esc(a.name)}</b><span>${esc(a.desc)}</span>${a.reward?`<span class="rw">${on?'':'ごほうび：'}${esc(a.reward)}</span>`:''}${!on&&pr?`<div class="bar"><div><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div><em>${pr[0]}/${pr[1]}</em></div>`:''}</div>`}).join('')}
+$('#title').addEventListener('change',e=>{achSt.title=e.target.value;localStorage.setItem('goshuin-ach',JSON.stringify(achSt));renderBook()});
 
 /* ---- バックアップ ---- */
 const b2d=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
@@ -677,7 +746,7 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
   for(const v of [...(j.stamps||[]),...(j.visits||[])]){if(!byId[v.id]||typeof v.ts!=='number')continue;
     const photos=(await Promise.all((Array.isArray(v.photos)?v.photos:(v.photo?[v.photo]:[])).map(toBlob))).filter(Boolean);
     await putStamp({...v,photo:undefined,photos,memo:String(v.memo||'')});n++}
-  drawMarkers();renderBook();renderStat();toast(`${n}件の記録を読み込みました`)}catch(err){toast('読み込めませんでした')}e.target.value=''});
+  achRefresh(false);drawMarkers();renderBook();renderStat();toast(`${n}件の記録を読み込みました`)}catch(err){toast('読み込めませんでした')}e.target.value=''});
 
 /* ---- 検索 ---- */
 /* 全角半角・カタカナひらがな・空白の違いを吸収して部分一致 */
@@ -711,7 +780,7 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 
 /* ルート設計（js/route.js）と共有する */
 window.G={SPOTS,byId,CAT,visits,stamps,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,compactAttr,makeBases,baseGet,baseSet,baseSync,getPos,norm,go,closeSheet,PREFS,live};
-openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh()});
+openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{achRefresh(false);drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 }
 </script>
