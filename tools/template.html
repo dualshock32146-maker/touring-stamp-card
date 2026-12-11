@@ -89,8 +89,16 @@ label.f{display:block;margin-top:12px;font-size:13px;color:var(--sub)}
 textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px}
 .photo{margin-top:6px;display:flex;gap:10px;align-items:center}
 .photo img{width:84px;height:84px;object-fit:cover;border-radius:8px}
-.got{display:flex;gap:14px;align-items:center;margin-top:12px}
-.got img{width:100%;border-radius:10px;margin-top:12px}
+.card{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--paper)}
+.cardh{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;margin-bottom:8px;padding-right:44px}.cardh b{font:900 15px "Zen Old Mincho",serif}.cardh span{font-size:12px;color:var(--sub)}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.slot{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:50%;display:grid;place-items:center;padding:0;background:none;color:var(--line);font-size:12px}
+.slot.on{border:0;cursor:pointer}.slot.on svg{width:100%;height:100%}.slot.sel{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.sdet{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.pics{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pics:empty{display:none}.pics img{width:84px;height:84px;object-fit:cover;border-radius:8px;cursor:zoom-in}
+.pic{position:relative}.pic button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.lb{position:fixed;inset:0;z-index:3000;background:#000e;display:none;place-items:center;padding:12px}.lb.on{display:grid}.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.page{position:relative}.times{position:absolute;top:6px;right:8px;font:700 11px "Noto Sans JP";font-style:normal;color:#fff;background:var(--acc);border-radius:999px;padding:1px 7px}
 :focus-visible{outline:3px solid #2b7de9;outline-offset:2px}
 /* 御朱印帳 */
 .wrap{padding:16px 14px 24px;max-width:860px;margin:0 auto}
@@ -346,6 +354,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="false"><div class="grab"></div><button class="sheetx" id="sheetX" aria-label="閉じる">×</button><div id="sheetBody"></div></div>
 <div class="stampfx" id="fx"></div>
+<div class="lb" id="lb" role="dialog" aria-label="写真"><img alt="記録写真"></div>
 <div class="toast" id="toast"></div>
 <div class="dlg" id="dlg"><div><p id="dlgMsg"></p><div class="row"><button class="btn ghost" id="dlgNo">やめる</button><button class="btn pri" id="dlgYes">削除する</button></div></div></div>
 
@@ -360,12 +369,23 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---- IndexedDB ---- */
-let idb;const visits=new Map();
-function openDB(){return new Promise((ok,ng)=>{const r=indexedDB.open('goshuin',1);r.onupgradeneeded=()=>r.result.createObjectStore('visits',{keyPath:'id'});r.onsuccess=()=>{idb=r.result;ok()};r.onerror=()=>ng(r.error)})}
-function tx(mode){return idb.transaction('visits',mode).objectStore('visits')}
-function loadAll(){return new Promise(ok=>{const q=tx('readonly').getAll();q.onsuccess=()=>{q.result.forEach(v=>visits.set(v.id,v));ok()};q.onerror=()=>ok()})}
-function putVisit(v){return new Promise((ok,ng)=>{const q=tx('readwrite').put(v);q.onsuccess=()=>{visits.set(v.id,v);ok()};q.onerror=()=>ng(q.error)})}
-function delVisit(id){return new Promise(ok=>{const q=tx('readwrite').delete(id);q.onsuccess=()=>{visits.delete(id);ok()};q.onerror=()=>ok()})}
+// スタンプカード形式：1スポットに何回でも押せる。1回＝1レコード（stamps ストア、key=スポットid:時刻）。
+// 旧版（v1）は visits ストアに1スポット1件（photo 1枚）だったので、開いたときに stamps へ写す（visits は念のため残す）
+// stamps: スポットid → その記録の配列（古い順）。visits: スポットid → 最初の記録（「獲得済み」の判定・件数用。route.js も使う）
+let idb;const stamps=new Map(),visits=new Map();
+const skey=v=>v.id+':'+v.ts;
+function normStamp(v){const photos=Array.isArray(v.photos)?v.photos.filter(Boolean):(v.photo?[v.photo]:[]);const o={...v,photos,key:v.key||skey(v)};delete o.photo;return o}
+function openDB(){return new Promise((ok,ng)=>{const r=indexedDB.open('goshuin',2);
+  r.onupgradeneeded=e=>{const db=r.result,t=r.transaction;if(!db.objectStoreNames.contains('visits'))db.createObjectStore('visits',{keyPath:'id'});
+    if(!db.objectStoreNames.contains('stamps')){const st=db.createObjectStore('stamps',{keyPath:'key'});st.createIndex('id','id');
+      if(e.oldVersion>=1){const q=t.objectStore('visits').getAll();q.onsuccess=()=>q.result.forEach(v=>st.put(normStamp(v)))}}};
+  r.onsuccess=()=>{idb=r.result;ok()};r.onerror=()=>ng(r.error)})}
+function tx(mode){return idb.transaction('stamps',mode).objectStore('stamps')}
+function index(){visits.clear();for(const[id,a]of stamps){a.sort((x,y)=>x.ts-y.ts);if(a.length)visits.set(id,a[0]);else stamps.delete(id)}}
+function loadAll(){return new Promise(ok=>{const q=tx('readonly').getAll();q.onsuccess=()=>{stamps.clear();q.result.forEach(v=>{if(!stamps.has(v.id))stamps.set(v.id,[]);stamps.get(v.id).push(v)});index();ok()};q.onerror=()=>ok()})}
+function putStamp(v){v=normStamp(v);return new Promise((ok,ng)=>{const q=tx('readwrite').put(v);q.onsuccess=()=>{const a=stamps.get(v.id)||[];const i=a.findIndex(x=>x.key===v.key);if(i>=0)a[i]=v;else a.push(v);stamps.set(v.id,a);index();ok(v)};q.onerror=()=>ng(q.error)})}
+function delStamp(v){return new Promise(ok=>{const q=tx('readwrite').delete(v.key);q.onsuccess=()=>{stamps.set(v.id,(stamps.get(v.id)||[]).filter(x=>x.key!==v.key));index();ok()};q.onerror=()=>ok()})}
+const nStamps=()=>{let n=0;for(const a of stamps.values())n+=a.length;return n};
 
 /* ---- helpers ---- */
 function dist(a,b,c,d){const R=6371e3,t=Math.PI/180,x=(d-b)*t*Math.cos((a+c)/2*t),y=(c-a)*t;return Math.sqrt(x*x+y*y)*R}
@@ -397,20 +417,21 @@ function getPos(prog){return new Promise((ok,ng)=>{if(!navigator.geolocation)ret
 function resize(file){return new Promise(ok=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(img.src);ok(b)},'image/jpeg',.82)};img.onerror=()=>ok(null);img.src=URL.createObjectURL(file)})}
 
 /* ---- 朱印SVG ---- */
-function stamp(s,v){
-  const col=CAT[s.c].c,rot=(hash(s.id)%11)-5;
+let stampSeq=0;
+function stamp(s,v,no){
+  const pid='a'+(++stampSeq),col=CAT[s.c].c,rot=(hash(s.id)%11)-5;
   let name=s.c==='m'?s.n.replace(/^道の駅\s*/,''):s.n;
   const L=[...name].length,fs=L<=4?30:L<=6?24:L<=9?18:L<=12?14:12;
   const lines=L>9?[name.slice(0,Math.ceil(L/2)),name.slice(Math.ceil(L/2))]:[name];
   const ty=lines.length>1?[92,92+fs*1.15]:[100+fs*.35];
   const date=v?fmtDate(v.ts):'';
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(s.n)}の御朱印"><g transform="rotate(${rot} 100 100)" fill="none" stroke="${col}" opacity=".9">
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(s.n)}のスタンプ"><g transform="rotate(${rot} 100 100)" fill="none" stroke="${col}" opacity=".9">
   <circle cx="100" cy="100" r="92" stroke-width="6"/><circle cx="100" cy="100" r="80" stroke-width="1.5"/>
-  <path id="a${s.id}" d="M38 100a62 62 0 0 1 124 0" stroke="none"/>
-  <text fill="${col}" stroke="none" font-family="Zen Old Mincho,serif" font-weight="900" font-size="15" letter-spacing="3"><textPath href="#a${s.id}" startOffset="50%" text-anchor="middle">${esc(CAT[s.c].n)}・${esc(s.p.replace(/[都県]$/,''))}</textPath></text>
+  <path id="${pid}" d="M38 100a62 62 0 0 1 124 0" stroke="none"/>
+  <text fill="${col}" stroke="none" font-family="Zen Old Mincho,serif" font-weight="900" font-size="15" letter-spacing="3"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(CAT[s.c].n)}・${esc(s.p.replace(/[都県]$/,''))}</textPath></text>
   ${lines.map((t,i)=>`<text x="100" y="${ty[i]}" fill="${col}" stroke="none" text-anchor="middle" font-family="Zen Old Mincho,serif" font-weight="900" font-size="${fs}">${esc(t)}</text>`).join('')}
   <line x1="56" y1="140" x2="144" y2="140" stroke-width="1.2"/>
-  <text x="100" y="160" fill="${col}" stroke="none" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="13">${esc(date)}${v&&v.manual?' 記':''}</text>
+  <text x="100" y="${no?156:160}" fill="${col}" stroke="none" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="13">${esc(date)}${v&&v.manual?' 記':''}</text>${no?`<text x="100" y="173" fill="${col}" stroke="none" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="12">第${no}回</text>`:''}
   </g></svg>`}
 
 /* ---- 地図 ---- */
@@ -558,28 +579,43 @@ async function loadWx(s){
   }catch(err){const e=el();if(e)e.innerHTML='<h4>天気<span>取得できませんでした</span></h4>'}}
 
 /* ---- シート ---- */
-const sheet=$('#sheet'),body=$('#sheetBody');let cur=null,pendingPhoto=null;
-function closeSheet(){sheet.classList.remove('on');cur=null;highlight(null)}
+const sheet=$('#sheet'),body=$('#sheetBody');let cur=null,pendingPhotos=[],objURLs=[];
+const objURL=b=>{const u=URL.createObjectURL(b);objURLs.push(u);return u};
+function freeURLs(){objURLs.forEach(u=>URL.revokeObjectURL(u));objURLs=[]}
+function closeSheet(){sheet.classList.remove('on');cur=null;highlight(null);freeURLs()}
 $('#sheetX').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
-function openSpot(id){
-  const s=byId[id];cur=id;pendingPhoto=null;highlight(s);const v=visits.get(id),cat=CAT[s.c];
+// スタンプカード：10マスずつ。押した回のマスをタップすると、その回の日時・メモ・写真が下に出る
+function cardHTML(s,list){const n=list.length,slots=Math.max(10,Math.ceil((n+1)/10)*10);let h='';
+  for(let i=0;i<slots;i++)h+=i<n?`<button class="slot on" data-i="${i}" aria-label="第${i+1}回 ${fmtDate(list[i].ts)}">${stamp(s,list[i],i+1)}</button>`:`<div class="slot"><span>${i+1}</span></div>`;
+  return `<div class="card"><div class="cardh"><b>スタンプカード</b><span>${n?`${n}回 · 初回 ${fmtDate(list[0].ts)}`:'まだスタンプがありません'}</span></div><div class="slots">${h}</div><div id="sdet"></div></div>`}
+function showStampDetail(s,list,i){const v=list[i];if(!v)return;
+  document.querySelectorAll('#sheetBody .slot.on').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
+  $('#sdet').innerHTML=`<div class="sdet"><b>第${i+1}回 · ${fmtDate(v.ts)} ${new Date(v.ts).toTimeString().slice(0,5)}</b><div class="meta">${v.manual?'手動記録':'現地で記録（'+fmtD(v.dist)+'）'}${v.photos.length?` · 写真${v.photos.length}枚`:''}</div>
+  ${v.memo?`<p style="margin:6px 0 0">${esc(v.memo)}</p>`:''}${v.photos.length?`<div class="pics">${v.photos.map((p,k)=>`<img src="${objURL(p)}" data-k="${k}" alt="記録写真${k+1}">`).join('')}</div>`:''}
+  <div class="row"><label class="btn ghost">写真を足す<input type="file" id="addPh" accept="image/*" multiple hidden></label><button class="btn ghost" id="del">この回を消す</button></div></div>`;
+  $('#sdet .pics')?.addEventListener('click',e=>{const im=e.target.closest('img');if(im)lightbox(im.src)});
+  $('#addPh').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const add=(await Promise.all(fs.map(resize))).filter(Boolean);
+    try{await putStamp({...v,photos:[...v.photos,...add]})}catch(err){toast('保存できませんでした');return}toast(`写真を${add.length}枚足しました`);openSpot(s.id,i)};
+  $('#del').onclick=()=>confirmDel(s,v,i)}
+function lightbox(src){const d=$('#lb');d.querySelector('img').src=src;d.classList.add('on')}
+function openSpot(id,detail){
+  const s=byId[id];freeURLs();cur=id;pendingPhotos=[];highlight(s);const list=stamps.get(id)||[],cat=CAT[s.c];
   const nav=`https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}&travelmode=driving`;
   const far=mePos?`<span> · ここから約${fmtD(dist(mePos.latitude,mePos.longitude,s.la,s.lo))}</span>`:'';
   body.innerHTML=`<span class="cat" style="--c:${cat.c}">${cat.n}</span>
   <h2>${esc(s.n)}</h2><div class="meta">${esc(s.p)} ${esc(s.t)}${s.rv?' · '+esc(s.rv):''}${far}</div>
   ${s.x?`<div class="meta" style="margin-top:4px">${esc(s.x)}</div>`:''}
   ${s.k?`<div class="meta" style="margin-top:4px">${esc(s.k)}</div>`:''}
-  ${v?`<div class="got"><div style="width:120px;flex:none">${stamp(s,v)}</div><div><b>${fmtDate(v.ts)} に獲得</b><div class="meta">${v.manual?'手動記録':'現地で記録（'+fmtD(v.dist)+'）'}</div>${v.memo?`<p style="margin:6px 0 0">${esc(v.memo)}</p>`:''}</div></div>${v.photo?'<img id="gotImg" alt="記録写真" style="width:100%;border-radius:10px;margin-top:12px">':''}
-  <div class="row"><a class="btn ghost" href="${nav}" target="_blank" rel="noopener">ナビ</a><button class="btn ghost" id="del">記録を消す</button></div>`
-  :`<div class="row"><button class="btn pri" id="check">御朱印をいただく</button><a class="btn" href="${nav}" target="_blank" rel="noopener">ナビで向かう</a>${s.u&&s.u.startsWith('https://')?`<a class="btn ghost" href="${esc(s.u)}" target="_blank" rel="noopener">公式情報</a>`:''}</div>
-  <div class="msg" id="msg"></div><div id="form"></div>`}
+  <div class="row"><button class="btn pri" id="check">${list.length?'もう一度スタンプを押す':'スタンプを押す'}</button><a class="btn" href="${nav}" target="_blank" rel="noopener">ナビで向かう</a>${s.u&&s.u.startsWith('https://')?`<a class="btn ghost" href="${esc(s.u)}" target="_blank" rel="noopener">公式情報</a>`:''}</div>
+  <div class="msg" id="msg"></div><div id="form"></div>
+  ${list.length?cardHTML(s,list):''}
   <div class="wx" id="wx"><h4>天気<span>読み込み中…</span></h4></div>
   <div class="row"><a class="btn ghost" href="${gTraffic(s.la,s.lo,13)}" target="_blank" rel="noopener">周辺の渋滞を見る</a>${window.ROUTE?`<button class="btn ghost" id="toRoute">${ROUTE.has(id)?'ルートから外す':'ルートに追加'}</button>`:''}</div>`;
   sheet.classList.add('on');loadWx(s);
-  if(v&&v.photo){const u=URL.createObjectURL(v.photo);const im=$('#gotImg');im.onload=()=>URL.revokeObjectURL(u);im.src=u}
-  $('#check')?.addEventListener('click',()=>checkIn(s));
-  $('#del')?.addEventListener('click',()=>confirmDel(s));
+  if(list.length){showStampDetail(s,list,detail!=null&&list[detail]?detail:list.length-1);
+    body.querySelector('.slots').addEventListener('click',e=>{const b=e.target.closest('.slot.on');if(b)showStampDetail(s,list,+b.dataset.i)})}
+  $('#check').addEventListener('click',()=>checkIn(s));
   $('#toRoute')?.addEventListener('click',e=>{const on=ROUTE.toggle(id);e.target.textContent=on?'ルートから外す':'ルートに追加';toast(on?'ルートに追加しました（「道程」タブ）':'ルートから外しました')});
 }
 // 獲得判定の半径。スマホのGPS誤差が数百mになることがあるので、どのスポットも最低2km（spots.json の r がそれより大きければ r）
@@ -595,27 +631,31 @@ async function checkIn(s){
       manualBtn({dist:d,lat:c.latitude,lon:c.longitude,manual:true})}
   }catch(e){msg.textContent=e.message;manualBtn({dist:null,manual:true})}
   b.disabled=false}
-function showForm(s,info){
-  $('#form').innerHTML=`<label class="f">写真（任意）</label><div class="photo"><img id="pv" hidden alt=""><label class="btn ghost" style="flex:0 1 auto">写真を選ぶ<input type="file" id="ph" accept="image/*" hidden></label></div>
+function showForm(s,info){pendingPhotos=[];
+  $('#form').innerHTML=`<label class="f">写真（任意・何枚でも）</label><div class="pics" id="pv"></div><div class="row" style="margin-top:6px"><label class="btn ghost">写真を選ぶ<input type="file" id="ph" accept="image/*" multiple hidden></label></div>
   <label class="f" for="memo">ひとこと（任意）</label><textarea id="memo" maxlength="300" placeholder="ソフトクリームが濃厚だった、など"></textarea>
-  <div class="row"><button class="btn pri" id="save">印をいただく</button></div>${info.manual?'<p class="meta">手動記録には印に「記」が付きます。</p>':''}`;
-  $('#ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;pendingPhoto=await resize(f);if(pendingPhoto){const im=$('#pv');im.src=URL.createObjectURL(pendingPhoto);im.hidden=false}};
-  $('#save').onclick=async()=>{const v={id:s.id,ts:Date.now(),memo:$('#memo').value.trim(),photo:pendingPhoto,...info};
-    try{await putVisit(v)}catch(e){toast('保存できませんでした');return}
-    closeSheet();drawMarkers();renderBook();renderStat();press(s,v)}}
-function press(s,v){const fx=$('#fx');fx.innerHTML=stamp(s,v);fx.classList.add('on');if(navigator.vibrate)navigator.vibrate(40);setTimeout(()=>fx.classList.remove('on'),1300)}
-function confirmDel(s){$('#dlgMsg').textContent=`「${s.n}」の記録（写真・メモ含む）を消しますか？`;$('#dlg').classList.add('on');
+  <div class="row"><button class="btn pri" id="save">スタンプを押す</button></div>${info.manual?'<p class="meta">手動記録のスタンプには「記」が付きます。</p>':''}`;
+  const draw=()=>{$('#pv').innerHTML=pendingPhotos.map((p,k)=>`<span class="pic"><img src="${objURL(p)}" alt="選んだ写真${k+1}"><button data-k="${k}" aria-label="この写真を外す">×</button></span>`).join('')};
+  $('#pv').onclick=e=>{const b=e.target.closest('button');if(!b)return;pendingPhotos.splice(+b.dataset.k,1);draw()};
+  $('#ph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;$('#save').disabled=true;
+    pendingPhotos.push(...(await Promise.all(fs.map(resize))).filter(Boolean));$('#save').disabled=false;draw()};
+  $('#save').onclick=async()=>{const v={id:s.id,ts:Date.now(),memo:$('#memo').value.trim(),photos:pendingPhotos.slice(),...info};
+    try{await putStamp(v)}catch(e){toast('保存できませんでした（写真が多すぎると保存できないことがあります）');return}
+    const no=(stamps.get(s.id)||[]).length;closeSheet();drawMarkers();renderBook();renderStat();press(s,v,no)}}
+function press(s,v,no){const fx=$('#fx');fx.innerHTML=stamp(s,v,no);fx.classList.add('on');if(navigator.vibrate)navigator.vibrate(40);setTimeout(()=>fx.classList.remove('on'),1300)}
+function confirmDel(s,v,i){$('#dlgMsg').textContent=`「${s.n}」の第${i+1}回（${fmtDate(v.ts)}）の記録を、写真・メモごと消しますか？`;$('#dlg').classList.add('on');
   $('#dlgNo').onclick=()=>$('#dlg').classList.remove('on');
-  $('#dlgYes').onclick=async()=>{$('#dlg').classList.remove('on');await delVisit(s.id);closeSheet();drawMarkers();renderBook();renderStat();toast('記録を消しました')}}
+  $('#dlgYes').onclick=async()=>{$('#dlg').classList.remove('on');await delStamp(v);drawMarkers();renderBook();renderStat();toast('記録を消しました');openSpot(s.id)}}
 
+$('#lb').addEventListener('click',()=>$('#lb').classList.remove('on'));
 /* ---- 帳面 ---- */
 let bookCat='';
 function renderBook(){
-  const list=[...visits.values()].filter(v=>byId[v.id]&&(!bookCat||byId[v.id].c===bookCat)).sort((a,b)=>b.ts-a.ts);
-  $('#bookLead').textContent=`${visits.size}の印を集めました`;
+  const list=[...stamps.entries()].filter(([id,a])=>byId[id]&&a.length&&(!bookCat||byId[id].c===bookCat)).map(([id,a])=>a[a.length-1]).sort((a,b)=>b.ts-a.ts);
+  $('#bookLead').textContent=visits.size?`${visits.size}か所・${nStamps()}回のスタンプを集めました`:'';
   $('#bookSeg').innerHTML=[['','すべて'],['m','道の駅'],['d','ダム'],['f','牧場']].map(([k,n])=>`<button class="chip" data-k="${k}" style="--c:${k?CAT[k].c:'var(--ink)'}" aria-pressed="${bookCat===k}">${n}</button>`).join('');
-  $('#book').innerHTML=list.length?list.map(v=>{const s=byId[v.id];return `<div class="page" data-id="${s.id}" role="button" tabindex="0">${stamp(s,v)}<p>${esc(s.n)}</p></div>`}).join('')
-  :'<div class="empty">まだ印がありません。<br>地図からスポットを選んで、現地で御朱印をいただきましょう。</div>'}
+  $('#book').innerHTML=list.length?list.map(v=>{const s=byId[v.id],n=stamps.get(s.id).length;return `<div class="page" data-id="${s.id}" role="button" tabindex="0">${n>1?`<em class="times">${n}回</em>`:''}${stamp(s,v,n>1?n:0)}<p>${esc(s.n)}</p></div>`}).join('')
+  :'<div class="empty">まだスタンプがありません。<br>地図からスポットを選んで、現地でスタンプを押しましょう。</div>'}
 $('#bookSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bookCat=b.dataset.k;renderBook()});
 $('#book').addEventListener('click',e=>{const p=e.target.closest('.page');if(!p)return;const s=byId[p.dataset.id];go('map');map.setView([s.la,s.lo],13);openSpot(s.id)});
 
@@ -628,11 +668,15 @@ function renderStat(){
 
 /* ---- バックアップ ---- */
 const b2d=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
-$('#exp').addEventListener('click',async()=>{const arr=[];for(const v of visits.values())arr.push({...v,photo:v.photo?await b2d(v.photo):null});
-  const blob=new Blob([JSON.stringify({app:'touring-goshuin',ver:1,visits:arr})],{type:'application/json'});
+// 書き出しは ver:2（stamps：1回1件、photos は dataURL の配列）。読み込みは旧形式（ver:1 の visits、photo 1枚）にも対応。同じ回（id と時刻が同じ）は上書き
+$('#exp').addEventListener('click',async()=>{const arr=[];for(const a of stamps.values())for(const v of a)arr.push({...v,photos:await Promise.all(v.photos.map(b2d))});
+  const blob=new Blob([JSON.stringify({app:'touring-goshuin',ver:2,stamps:arr})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`goshuin-${fmtDate(Date.now()).replace(/\./g,'')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
 $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());let n=0;
-  for(const v of j.visits||[]){if(!byId[v.id]||typeof v.ts!=='number')continue;if(v.photo)v.photo=await (await fetch(v.photo)).blob();v.memo=String(v.memo||'');await putVisit(v);n++}
+  const toBlob=async d=>typeof d==='string'&&d.startsWith('data:')?await (await fetch(d)).blob():null;
+  for(const v of [...(j.stamps||[]),...(j.visits||[])]){if(!byId[v.id]||typeof v.ts!=='number')continue;
+    const photos=(await Promise.all((Array.isArray(v.photos)?v.photos:(v.photo?[v.photo]:[])).map(toBlob))).filter(Boolean);
+    await putStamp({...v,photo:undefined,photos,memo:String(v.memo||'')});n++}
   drawMarkers();renderBook();renderStat();toast(`${n}件の記録を読み込みました`)}catch(err){toast('読み込めませんでした')}e.target.value=''});
 
 /* ---- 検索 ---- */
@@ -666,7 +710,7 @@ function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle(
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 
 /* ルート設計（js/route.js）と共有する */
-window.G={SPOTS,byId,CAT,visits,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,compactAttr,makeBases,baseGet,baseSet,baseSync,getPos,norm,go,closeSheet,PREFS,live};
+window.G={SPOTS,byId,CAT,visits,stamps,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,compactAttr,makeBases,baseGet,baseSet,baseSync,getPos,norm,go,closeSheet,PREFS,live};
 openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 }
