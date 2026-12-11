@@ -21,7 +21,7 @@
 - `tools/geocode_ranches.py` — 牧場リストを住所から座標化（地理院API＋Nominatim）
 - `tools/build_html.py` — template + spots.json → index.html
 - `js/route.js` — 「旅程」タブのルート設計（旧リポジトリ tokyo-touring-route を統合）。ビルド不要でそのまま配信。本体が公開する `window.G`（SPOTS・visits・openSpot・getWx など）を使い、`window.ROUTE` を本体に返す
-- `js/sights.js` — ルート候補用の都内の名所・温泉など（道の駅八王子滝山・小河内ダムは御朱印側のデータを使い、旧id は `SIGHT_ALIAS` で読み替え）。出発地 `STARTS` もここ
+- `js/sights.js` — ルート候補用の都内の名所・温泉など（道の駅八王子滝山・小河内ダムはスタンプ側のデータを使い、旧id は `SIGHT_ALIAS` で読み替え）。出発地 `STARTS` もここ
 - `js/shutoko.js` — 首都高の出入口・JCT（OpenStreetMap）
 
 ## 更新手順
