@@ -373,14 +373,27 @@ const fmtD=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(m<10000?1:0)+'km';
 const fmtDate=ts=>{const d=new Date(ts);return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
-// 古い位置は使わない（maximumAge:0）。最初の測位は基地局・Wi-Fiによる粗い位置のことがあるので、測り続けて一番精度のよい位置を使う。
-// 誤差30m以内ですぐ確定、100m以内なら6秒、300m以内なら12秒で確定、それより悪いときは最大20秒までGPSが落ち着くのを待つ。prog(coords) で途中経過を返す
+// 現在地の取得。
+// ・アプリを開いている間は watchPosition でGPSを温めておき（warm）、15秒以内・誤差100m以内の位置があればすぐ使う
+// ・なければ測り直す。古い位置は使わず（maximumAge:0）、誤差30m以内ですぐ確定、100m以内なら6秒、300m以内なら12秒、最大20秒まで待って一番精度のよい位置を使う
+// ・GPSがつかめないとき（屋内・トンネル・端末の不調など）は、精度を落とした測位（基地局・Wi-Fi、2分以内のもの）を予備に使う
+// prog(coords) で途中経過を返す
+let warm=null,warmId=null;
+function warmUp(){if(warmId!==null||!navigator.geolocation||document.hidden)return;
+  warmId=navigator.geolocation.watchPosition(p=>{warm={c:p.coords,t:Date.now()}},e=>{if(e.code===1)warmDown()},{enableHighAccuracy:true,maximumAge:0,timeout:60000})}
+function warmDown(){if(warmId!==null)navigator.geolocation.clearWatch(warmId);warmId=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)warmDown();else if(warm)warmUp()});
+// 位置情報がすでに許可されていれば、開いた時点から温めておく（許可を求めるダイアログは出さない）
+navigator.permissions?.query({name:'geolocation'}).then(r=>{if(r.state==='granted')warmUp()}).catch(()=>{});
 function getPos(prog){return new Promise((ok,ng)=>{if(!navigator.geolocation)return ng(new Error('この端末では位置情報が使えません'));
-  let best=null,id=null,end=false;const tm=[];const stop=()=>{end=true;tm.forEach(clearTimeout);if(id!==null)navigator.geolocation.clearWatch(id)};
-  const done=()=>{if(end)return;stop();best?ok(best):ng(new Error('現在地を取得できませんでした（空の見える場所で、もう一度お試しください）'))};
-  id=navigator.geolocation.watchPosition(p=>{if(end)return;if(!best||p.coords.accuracy<=best.accuracy)best=p.coords;prog&&prog(best);if(best.accuracy<=30)done()},
+  if(warm&&Date.now()-warm.t<15000&&warm.c.accuracy<=100){prog&&prog(warm.c);return ok(warm.c)}
+  let best=null,rough=null,id=null,end=false;const tm=[];const stop=()=>{end=true;tm.forEach(clearTimeout);if(id!==null)navigator.geolocation.clearWatch(id)};
+  const done=()=>{if(end)return;stop();const c=best||rough;if(c){warmUp();ok(c)}else ng(new Error('現在地を取得できませんでした（空の見える場所で、もう一度お試しください）'))};
+  const take=c=>{if(end)return;if(!best||c.accuracy<=best.accuracy)best=c;if(warm&&Date.now()-warm.t<5000&&warm.c.accuracy<best.accuracy)best=warm.c;prog&&prog(best);if(best.accuracy<=30)done()};
+  id=navigator.geolocation.watchPosition(p=>take(p.coords),
     e=>{if(e.code===1&&!end){stop();ng(new Error('位置情報の利用が許可されていません。設定から許可してください'))}},{enableHighAccuracy:true,timeout:25000,maximumAge:0});
-  tm.push(setTimeout(()=>{if(best&&best.accuracy<=100)done()},6000),setTimeout(()=>{if(best&&best.accuracy<=300)done()},12000),setTimeout(done,20000))})}
+  navigator.geolocation.getCurrentPosition(p=>{rough=p.coords;if(!best&&prog)prog(rough)},()=>{},{enableHighAccuracy:false,maximumAge:120000,timeout:10000});
+  tm.push(setTimeout(()=>{if(best&&best.accuracy<=100)done()},6000),setTimeout(()=>{if((best&&best.accuracy<=300)||(!best&&rough))done()},12000),setTimeout(done,20000))})}
 function resize(file){return new Promise(ok=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(img.src);ok(b)},'image/jpeg',.82)};img.onerror=()=>ok(null);img.src=URL.createObjectURL(file)})}
 
 /* ---- 朱印SVG ---- */
