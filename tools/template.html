@@ -373,12 +373,14 @@ const fmtD=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(m<10000?1:0)+'km';
 const fmtDate=ts=>{const d=new Date(ts);return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
-// 古い位置は使わない（maximumAge:0）。最初の測位は基地局などの粗い位置のことがあるので、精度50m以内になるか8秒たつまで測り続けて一番精度のよい位置を使う
-function getPos(){return new Promise((ok,ng)=>{if(!navigator.geolocation)return ng(new Error('この端末では位置情報が使えません'));
-  let best=null,id=null,t=null;const done=()=>{clearTimeout(t);if(id!==null)navigator.geolocation.clearWatch(id);best?ok(best):ng(new Error('現在地を取得できませんでした（電波の届く場所で、もう一度お試しください）'))};
-  id=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<=best.accuracy)best=p.coords;if(best.accuracy<=50)done()},
-    e=>{if(e.code===1){clearTimeout(t);navigator.geolocation.clearWatch(id);ng(new Error('位置情報の利用が許可されていません。設定から許可してください'))}},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
-  t=setTimeout(done,20000);setTimeout(()=>{if(best)done()},8000)})}
+// 古い位置は使わない（maximumAge:0）。最初の測位は基地局・Wi-Fiによる粗い位置のことがあるので、測り続けて一番精度のよい位置を使う。
+// 誤差30m以内ですぐ確定、100m以内なら6秒、300m以内なら12秒で確定、それより悪いときは最大20秒までGPSが落ち着くのを待つ。prog(coords) で途中経過を返す
+function getPos(prog){return new Promise((ok,ng)=>{if(!navigator.geolocation)return ng(new Error('この端末では位置情報が使えません'));
+  let best=null,id=null,end=false;const tm=[];const stop=()=>{end=true;tm.forEach(clearTimeout);if(id!==null)navigator.geolocation.clearWatch(id)};
+  const done=()=>{if(end)return;stop();best?ok(best):ng(new Error('現在地を取得できませんでした（空の見える場所で、もう一度お試しください）'))};
+  id=navigator.geolocation.watchPosition(p=>{if(end)return;if(!best||p.coords.accuracy<=best.accuracy)best=p.coords;prog&&prog(best);if(best.accuracy<=30)done()},
+    e=>{if(e.code===1&&!end){stop();ng(new Error('位置情報の利用が許可されていません。設定から許可してください'))}},{enableHighAccuracy:true,timeout:25000,maximumAge:0});
+  tm.push(setTimeout(()=>{if(best&&best.accuracy<=100)done()},6000),setTimeout(()=>{if(best&&best.accuracy<=300)done()},12000),setTimeout(done,20000))})}
 function resize(file){return new Promise(ok=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(img.src);ok(b)},'image/jpeg',.82)};img.onerror=()=>ok(null);img.src=URL.createObjectURL(file)})}
 
 /* ---- 朱印SVG ---- */
@@ -469,7 +471,11 @@ const radar=radarLayer($('#radarBar'),'goshuin-radar');
 L.control.layers(BASE,{'雨雲レーダー':radar},{position:'topright'}).addTo(map);
 try{if(localStorage.getItem('goshuin-radar'))radar.addTo(map)}catch(e){}
 map.on('baselayerchange',e=>baseSet(e.name));
-const layer=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map);let sel=null;let meMarker=null,mePos=null;
+const layer=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map);let sel=null;let meMarker=null,mePos=null;let meCircle=null;
+function showMe(c,fit){mePos=c;const ll=[c.latitude,c.longitude];
+  if(!meMarker)meMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[22,22]}),interactive:false,zIndexOffset:1000}).addTo(map);else meMarker.setLatLng(ll);
+  if(!meCircle)meCircle=L.circle(ll,{radius:c.accuracy||0,color:'#2b7de9',weight:1,fillOpacity:.08,interactive:false}).addTo(map);else meCircle.setLatLng(ll).setRadius(c.accuracy||0);
+  if(fit)map.setView(ll,Math.max(map.getZoom(),c.accuracy>2000?11:13))}
 const filt={cats:new Set(['m','d','f']),onlyNew:false,pref:''};
 /* z=登録終了した道の駅。記録がある場合だけ表示・集計する */
 const live=s=>!s.z||visits.has(s.id);
@@ -497,9 +503,7 @@ $('#filters').addEventListener('click',e=>{const b=e.target.closest('button.chip
   drawMarkers();renderBook()});
 $('#prefSel').addEventListener('change',e=>{filt.pref=e.target.value;drawMarkers();renderBook();
   const pts=SPOTS.filter(shown).map(s=>[s.la,s.lo]);if(pts.length)map.fitBounds(pts,{padding:[30,30]})});
-$('#locate').addEventListener('click',async()=>{try{const c=await getPos();mePos=c;
-  if(!meMarker)meMarker=L.marker([c.latitude,c.longitude],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[22,22]}),interactive:false}).addTo(map);
-  else meMarker.setLatLng([c.latitude,c.longitude]);map.setView([c.latitude,c.longitude],Math.max(map.getZoom(),11))}catch(e){toast(e.message)}});
+$('#locate').addEventListener('click',async()=>{toast('現在地を測っています…');try{let first=true;const c=await getPos(p=>{showMe(p,first);first=false});showMe(c,true);if(c.accuracy>300)toast(`現在地の誤差が大きめです（約${fmtD(c.accuracy)}）`)}catch(e){toast(e.message)}});
 map.on('click',()=>closeSheet());
 
 /* ---- 渋滞 ----
@@ -566,13 +570,15 @@ function openSpot(id){
   $('#toRoute')?.addEventListener('click',e=>{const on=ROUTE.toggle(id);e.target.textContent=on?'ルートから外す':'ルートに追加';toast(on?'ルートに追加しました（「道程」タブ）':'ルートから外しました')});
 }
 async function checkIn(s){
-  const msg=$('#msg'),b=$('#check');b.disabled=true;msg.textContent='現在地を確認しています…';
-  try{const c=await getPos();mePos=c;const d=dist(c.latitude,c.longitude,s.la,s.lo);
-    if(d<=s.r+Math.min(c.accuracy||0,300)){msg.textContent=`到着を確認しました（${fmtD(d)}）。写真とひとことを残せます。`;showForm(s,{dist:d,lat:c.latitude,lon:c.longitude,manual:false})}
-    else{msg.innerHTML=`まだ少し遠いようです（あと約${fmtD(d-s.r)}）。<br>${c.accuracy>300?`現在地の精度が低いようです（誤差 約${fmtD(c.accuracy)}）。スマホの設定でこのブラウザの位置情報を「正確」にすると改善します。`:'現地にいるのに判定されない場合は、登録位置のずれかもしれません。'}`;
-      $('#form').innerHTML='<div class="row"><button class="btn ghost" id="manual">手動で記録する</button></div>';
-      $('#manual').onclick=()=>showForm(s,{dist:d,lat:c.latitude,lon:c.longitude,manual:true})}
-  }catch(e){msg.textContent=e.message;$('#form').innerHTML='<div class="row"><button class="btn ghost" id="manual">手動で記録する</button></div>';$('#manual').onclick=()=>showForm(s,{dist:null,manual:true})}
+  const msg=$('#msg'),b=$('#check');b.disabled=true;msg.textContent='現在地を測っています…';
+  const manualBtn=(info)=>{$('#form').innerHTML='<div class="row"><button class="btn ghost" id="again">もう一度測る</button><button class="btn ghost" id="manual">手動で記録する</button></div>'+(info.dist!=null?'<div class="row"><button class="btn ghost" id="seeMe">現在地と登録位置を地図で見る</button></div>':'');
+    $('#manual').onclick=()=>showForm(s,info);$('#again').onclick=()=>checkIn(s);
+    if(info.dist!=null)$('#seeMe').onclick=()=>{closeSheet();go('map');showMe(mePos);map.fitBounds([[mePos.latitude,mePos.longitude],[s.la,s.lo]],{padding:[60,60],maxZoom:16})}};
+  try{const c=await getPos(p=>{msg.textContent=`現在地を測っています…（誤差 約${fmtD(p.accuracy)}）`});showMe(c);const d=dist(c.latitude,c.longitude,s.la,s.lo);
+    if(d<=s.r+Math.min(c.accuracy||0,300)){msg.textContent=`到着を確認しました（${fmtD(d)}・誤差 約${fmtD(c.accuracy)}）。写真とひとことを残せます。`;showForm(s,{dist:d,lat:c.latitude,lon:c.longitude,manual:false})}
+    else{msg.innerHTML=`まだ少し遠いようです（登録位置まで約${fmtD(d)}・判定は${fmtD(s.r)}以内・現在地の誤差 約${fmtD(c.accuracy)}）。<br>${c.accuracy>300?'現在地の精度が低いようです。空の見える場所で「もう一度測る」を押すか、スマホの位置情報の設定で「位置情報の精度を改善（Wi-Fi・Bluetoothスキャン）」をオンにすると改善します。':'現地にいるのに判定されない場合は、スポットの登録位置がずれているかもしれません。下のボタンで地図で確かめられます。'}`;
+      manualBtn({dist:d,lat:c.latitude,lon:c.longitude,manual:true})}
+  }catch(e){msg.textContent=e.message;manualBtn({dist:null,manual:true})}
   b.disabled=false}
 function showForm(s,info){
   $('#form').innerHTML=`<label class="f">写真（任意）</label><div class="photo"><img id="pv" hidden alt=""><label class="btn ghost" style="flex:0 1 auto">写真を選ぶ<input type="file" id="ph" accept="image/*" hidden></label></div>
