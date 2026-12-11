@@ -286,7 +286,7 @@ ol.stops{list-style:none;margin:0;padding:0}
         <div class="rbtns"><button class="btn ghost" id="gpx">GPXを保存</button><button class="btn ghost" id="rCopy">行程をコピー</button></div>
         <p class="note">Googleマップは区間ごとの「高速なし」を指定できないため、ナビ上で経路が変わることがあります。走るルートを確実に再現したいときは、GPXをナビアプリに読み込んでください。</p>
         <h3>保存したルート</h3>
-        <div style="display:flex;gap:6px"><input type="text" id="sname" placeholder="ルート名" maxlength="40"><button class="btn" id="save" style="flex:0 0 auto">保存</button></div>
+        <div style="display:flex;gap:6px"><input type="text" id="sname" placeholder="ルート名" maxlength="40"><button class="btn" id="rSave" style="flex:0 0 auto">保存</button></div>
         <div id="saved"></div>
       </section>
       <section class="rpane" id="p-spots">
@@ -373,7 +373,12 @@ const fmtD=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(m<10000?1:0)+'km';
 const fmtDate=ts=>{const d=new Date(ts);return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
-function getPos(){return new Promise((ok,ng)=>{if(!navigator.geolocation)return ng(new Error('この端末では位置情報が使えません'));navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>ng(new Error(e.code===1?'位置情報の利用が許可されていません。設定から許可してください':'現在地を取得できませんでした')),{enableHighAccuracy:true,timeout:15000,maximumAge:30000})})}
+// 古い位置は使わない（maximumAge:0）。最初の測位は基地局などの粗い位置のことがあるので、精度50m以内になるか8秒たつまで測り続けて一番精度のよい位置を使う
+function getPos(){return new Promise((ok,ng)=>{if(!navigator.geolocation)return ng(new Error('この端末では位置情報が使えません'));
+  let best=null,id=null,t=null;const done=()=>{clearTimeout(t);if(id!==null)navigator.geolocation.clearWatch(id);best?ok(best):ng(new Error('現在地を取得できませんでした（電波の届く場所で、もう一度お試しください）'))};
+  id=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<=best.accuracy)best=p.coords;if(best.accuracy<=50)done()},
+    e=>{if(e.code===1){clearTimeout(t);navigator.geolocation.clearWatch(id);ng(new Error('位置情報の利用が許可されていません。設定から許可してください'))}},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  t=setTimeout(done,20000);setTimeout(()=>{if(best)done()},8000)})}
 function resize(file){return new Promise(ok=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(img.src);ok(b)},'image/jpeg',.82)};img.onerror=()=>ok(null);img.src=URL.createObjectURL(file)})}
 
 /* ---- 朱印SVG ---- */
@@ -564,7 +569,7 @@ async function checkIn(s){
   const msg=$('#msg'),b=$('#check');b.disabled=true;msg.textContent='現在地を確認しています…';
   try{const c=await getPos();mePos=c;const d=dist(c.latitude,c.longitude,s.la,s.lo);
     if(d<=s.r+Math.min(c.accuracy||0,300)){msg.textContent=`到着を確認しました（${fmtD(d)}）。写真とひとことを残せます。`;showForm(s,{dist:d,lat:c.latitude,lon:c.longitude,manual:false})}
-    else{msg.innerHTML=`まだ少し遠いようです（あと約${fmtD(d-s.r)}）。<br>現地にいるのに判定されない場合は、登録位置のずれかもしれません。`;
+    else{msg.innerHTML=`まだ少し遠いようです（あと約${fmtD(d-s.r)}）。<br>${c.accuracy>300?`現在地の精度が低いようです（誤差 約${fmtD(c.accuracy)}）。スマホの設定でこのブラウザの位置情報を「正確」にすると改善します。`:'現地にいるのに判定されない場合は、登録位置のずれかもしれません。'}`;
       $('#form').innerHTML='<div class="row"><button class="btn ghost" id="manual">手動で記録する</button></div>';
       $('#manual').onclick=()=>showForm(s,{dist:d,lat:c.latitude,lon:c.longitude,manual:true})}
   }catch(e){msg.textContent=e.message;$('#form').innerHTML='<div class="row"><button class="btn ghost" id="manual">手動で記録する</button></div>';$('#manual').onclick=()=>showForm(s,{dist:null,manual:true})}

@@ -642,7 +642,7 @@ $('rCopy').onclick = async () => {
   document.querySelectorAll('#gmLinks a').forEach(a => lines.push(a.href));
   try { await navigator.clipboard.writeText(lines.join('\n')); G.toast('行程をコピーしました'); } catch (e) { G.toast('コピーできませんでした'); }
 };
-$('save').onclick = () => { if (!st.items.length) return; saved.push({ name: $('sname').value.trim() || `ルート${saved.length + 1}`, start: st.start, custom: st.custom, loop: st.loop, backHw: st.backHw, items: JSON.parse(JSON.stringify(st.items)) }); $('sname').value = ''; persist(); renderRoute(); G.toast('ルートを保存しました'); };
+$('rSave').onclick = () => { if (!st.items.length) return; saved.push({ name: $('sname').value.trim() || `ルート${saved.length + 1}`, start: st.start, custom: st.custom, loop: st.loop, backHw: st.backHw, items: JSON.parse(JSON.stringify(st.items)) }); $('sname').value = ''; persist(); renderRoute(); G.toast('ルートを保存しました'); };
 $('saved').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.load) { const r = saved[+b.dataset.load]; snap(); st.start = r.start; st.custom = r.custom || st.custom; st.loop = r.loop; st.backHw = !!r.backHw; st.items = JSON.parse(JSON.stringify(r.items)); fillStart(); $('loop').checked = st.loop; fitOnce = true; changed(); }
