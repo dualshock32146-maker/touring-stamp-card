@@ -33,6 +33,7 @@ header{padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--pa
 h1{font:900 19px/1.2 "Zen Old Mincho",serif;margin:0 0 6px;display:flex;align-items:center;gap:8px}
 h1 .seal{width:22px;height:22px;border:2px solid var(--acc);color:var(--acc);border-radius:4px;display:grid;place-items:center;font-size:12px;transform:rotate(-6deg)}
 h1 small{font:400 12px "Noto Sans JP";color:var(--sub);margin-left:auto}
+.sychip{font:700 12px "Noto Sans JP";min-height:30px;padding:0 10px;border-radius:999px;border:1.5px solid var(--acc);background:var(--paper);color:var(--acc);cursor:pointer}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chip{flex:none;border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;min-height:36px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px}
 .chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
@@ -246,7 +247,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 <body>
 <div class="app">
 <header>
-  <h1><span class="seal">印</span>ツーリングスタンプカード<small id="count"></small></h1>
+  <h1><span class="seal">印</span>ツーリングスタンプカード<small id="count"></small><button id="syncChip" class="sychip" hidden>同期する</button></h1>
   <div class="sbox"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="q" placeholder="名前・市町村でさがす" aria-label="スポットを検索" autocomplete="off" enterkeyhint="search"><button class="clr" id="qClr" aria-label="検索をクリア" hidden>×</button></div>
   <div class="chips" id="filters">
     <button class="chip" data-cat="m" style="--c:var(--m)" aria-pressed="true"><i></i>道の駅</button>
@@ -350,7 +351,11 @@ ol.stops{list-style:none;margin:0;padding:0}
     <label class="f" for="title" style="margin:0 0 4px">称号（帳面に表示）</label><select id="title" class="tsel"></select>
     <div class="achs" id="achs"></div>
     <div class="tools">
-      <h3 style="font-size:16px">記録のバックアップ</h3>
+      <h3 style="font-size:16px">スマホとパソコンで同期</h3>
+      <p class="lead">Googleドライブの、このアプリ専用の見えないフォルダに記録と写真を置いて、同じGoogleアカウントでログインした端末どうしで合体させます。ドライブのほかのファイルは見ません。ログインは1時間ごとに切れるので、そのときは画面上の「同期する」を押してください。</p>
+      <p class="lead" id="syLast" style="margin:0 0 4px"></p><p class="msg" id="syMsg" style="margin:0 0 8px"></p>
+      <div class="row"><button class="btn" id="syBtn">Googleでログインして同期を始める</button><button class="btn ghost" id="syOff" hidden>同期をやめる</button></div>
+      <h3 style="font-size:16px;margin-top:18px">記録のバックアップ</h3>
       <p class="lead">記録はこの端末のブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください（写真も含みます）。</p>
       <div class="row"><button class="btn" id="exp">書き出す</button><label class="btn ghost">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div>
       <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します（ルート設計ではTomTomのキーがあれば所要時間に反映）。<br>ルート検索：Valhalla（FOSSGIS）／信号・首都高出入口・展望スポット：OpenStreetMap（Overpass API）。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）に、国交省「道の駅」一覧（2026年12月時点）で新しい駅・改名を反映。ダムは国交省「ダムカード配布場所一覧」に載る見学可能なもの（配布場所は2026年10月時点）。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
@@ -397,8 +402,10 @@ function openDB(){return new Promise((ok,ng)=>{const r=indexedDB.open('goshuin',
 function tx(mode){return idb.transaction('stamps',mode).objectStore('stamps')}
 function index(){visits.clear();for(const[id,a]of stamps){a.sort((x,y)=>x.ts-y.ts);if(a.length)visits.set(id,a[0]);else stamps.delete(id)}}
 function loadAll(){return new Promise(ok=>{const q=tx('readonly').getAll();q.onsuccess=()=>{stamps.clear();q.result.forEach(v=>{if(!stamps.has(v.id))stamps.set(v.id,[]);stamps.get(v.id).push(v)});index();ok()};q.onerror=()=>ok()})}
-function putStamp(v){v=normStamp(v);return new Promise((ok,ng)=>{const q=tx('readwrite').put(v);q.onsuccess=()=>{const a=stamps.get(v.id)||[];const i=a.findIndex(x=>x.key===v.key);if(i>=0)a[i]=v;else a.push(v);stamps.set(v.id,a);index();ok(v)};q.onerror=()=>ng(q.error)})}
-function delStamp(v){return new Promise(ok=>{const q=tx('readwrite').delete(v.key);q.onsuccess=()=>{stamps.set(v.id,(stamps.get(v.id)||[]).filter(x=>x.key!==v.key));index();ok()};q.onerror=()=>ok()})}
+// keepU=true は同期で取り込むとき（更新時刻 u をそのまま使う）。それ以外の保存では u を今の時刻にする
+function putStamp(v,keepU){v=normStamp(v);if(!keepU||!v.u)v.u=Date.now();return new Promise((ok,ng)=>{const q=tx('readwrite').put(v);q.onsuccess=()=>{const a=stamps.get(v.id)||[];const i=a.findIndex(x=>x.key===v.key);if(i>=0)a[i]=v;else a.push(v);stamps.set(v.id,a);index();ok(v)};q.onerror=()=>ng(q.error)})}
+// fromSync でない削除は、ほかの端末にも消したことを伝えるため sy.del に記録する
+function delStamp(v,fromSync){if(!fromSync&&window.syncDel)syncDel(v.key);return new Promise(ok=>{const q=tx('readwrite').delete(v.key);q.onsuccess=()=>{stamps.set(v.id,(stamps.get(v.id)||[]).filter(x=>x.key!==v.key));index();ok()};q.onerror=()=>ok()})}
 const nStamps=()=>{let n=0;for(const a of stamps.values())n+=a.length;return n};
 
 /* ---- helpers ---- */
@@ -610,7 +617,7 @@ function showStampDetail(s,list,i){const v=list[i];if(!v)return;
   <div class="row"><label class="btn ghost">写真を足す<input type="file" id="addPh" accept="image/*" multiple hidden></label><button class="btn ghost" id="del">この回を消す</button></div></div>`;
   $('#sdet .pics')?.addEventListener('click',e=>{const im=e.target.closest('img');if(im)lightbox(im.src)});
   $('#addPh').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const add=(await Promise.all(fs.map(resize))).filter(Boolean);
-    try{await putStamp({...v,photos:[...v.photos,...add]})}catch(err){toast('保存できませんでした');return}toast(`写真を${add.length}枚足しました`);openSpot(s.id,i)};
+    try{await putStamp({...v,photos:[...v.photos,...add]})}catch(err){toast('保存できませんでした');return}syncSoon();toast(`写真を${add.length}枚足しました`);openSpot(s.id,i)};
   $('#del').onclick=()=>confirmDel(s,v,i)}
 function lightbox(src){const d=$('#lb');d.querySelector('img').src=src;d.classList.add('on')}
 function openSpot(id,detail){
@@ -655,7 +662,7 @@ function showForm(s,info){pendingPhotos=[];
     pendingPhotos.push(...(await Promise.all(fs.map(resize))).filter(Boolean));$('#save').disabled=false;draw()};
   $('#save').onclick=async()=>{const v={id:s.id,ts:Date.now(),memo:$('#memo').value.trim(),photos:pendingPhotos.slice(),...info};
     try{await putStamp(v)}catch(e){toast('保存できませんでした（写真が多すぎると保存できないことがあります）');return}
-    const no=(stamps.get(s.id)||[]).length;achRefresh(true);closeSheet();drawMarkers();renderBook();renderStat();press(s,v,no)}}
+    const no=(stamps.get(s.id)||[]).length;achRefresh(true);syncSoon();closeSheet();drawMarkers();renderBook();renderStat();press(s,v,no)}}
 function press(s,v,no){const fx=$('#fx');fx.innerHTML=stamp(s,v,no);fx.classList.add('on');if(navigator.vibrate)navigator.vibrate(40);setTimeout(()=>fx.classList.remove('on'),1300)}
 function confirmDel(s,v,i){$('#dlgMsg').textContent=`「${s.n}」の第${i+1}回（${fmtDate(v.ts)}）の記録を、写真・メモごと消しますか？`;$('#dlg').classList.add('on');
   $('#dlgNo').onclick=()=>$('#dlg').classList.remove('on');
@@ -735,6 +742,64 @@ function renderAch(){const c=achCtx(),n=achOn.size;
     return `<div class="ach${on?' on':''}"><b>${esc(a.name)}</b><span>${esc(a.desc)}</span>${a.reward?`<span class="rw">${on?'':'ごほうび：'}${esc(a.reward)}</span>`:''}${!on&&pr?`<div class="bar"><div><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div><em>${pr[0]}/${pr[1]}</em></div>`:''}</div>`}).join('')}
 $('#title').addEventListener('change',e=>{achSt.title=e.target.value;localStorage.setItem('goshuin-ach',JSON.stringify(achSt));renderBook()});
 
+
+/* ---- 同期（Googleドライブのアプリ専用フォルダ appDataFolder）----
+   ログインは Google Identity Services のトークン（1時間有効、シークレット不要）。スコープは drive.appdata だけ＝このアプリが作ったファイル以外は見えない。
+   ドライブには stamps.json（全記録のメタ情報＋消した回 del）と写真 ph-<SHA-256先頭32桁>.jpg を置く。
+   合体：回ごと（key）に更新時刻 u の新しいほうを採用。消した回は del の時刻が u 以降なら両方から消す。写真は中身のハッシュで二重に送らない。
+   端末の状態は localStorage goshuin-sync（on・トークンと期限・前回の時刻・消した回）。 */
+const GCID='499279201680-q4rn352fv2fddkvop9uugtvr93gbm834.apps.googleusercontent.com',GSCOPE='https://www.googleapis.com/auth/drive.appdata';
+const DAPI='https://www.googleapis.com/drive/v3/files',DUP='https://www.googleapis.com/upload/drive/v3/files';
+let sy=(()=>{try{return JSON.parse(localStorage.getItem('goshuin-sync'))||{}}catch(e){return{}}})();sy.del=sy.del||{};
+const sySave=()=>localStorage.setItem('goshuin-sync',JSON.stringify(sy));
+window.syncDel=k=>{sy.del[k]=Date.now();sySave();syncSoon()};
+let gis=null,syncing=false,syncAgain=false,syncT=null;
+const tokOK=()=>sy.tok&&sy.exp>Date.now()+60000;
+function loadGIS(){return gis||(gis=new Promise((ok,ng)=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=ok;e.onerror=()=>{gis=null;ng(new Error('Googleのログインを読み込めませんでした（通信状態か、ブラウザのブロック設定を確認してください）'))};document.head.appendChild(e)}))}
+function getToken(interactive){if(tokOK())return Promise.resolve(sy.tok);if(!interactive)return Promise.reject(new Error('need-login'));
+  return loadGIS().then(()=>new Promise((ok,ng)=>{google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,prompt:sy.on?'':'consent',
+    callback:r=>{if(r.error)return ng(new Error('ログインできませんでした（'+r.error+'）'));sy.tok=r.access_token;sy.exp=Date.now()+(+r.expires_in||3600)*1000;sy.on=true;sySave();ok(sy.tok)},
+    error_callback:e=>ng(new Error(e.type==='popup_closed'?'ログインが中断されました':e.type==='popup_failed_to_open'?'ログイン画面を開けませんでした（ポップアップを許可してください）':'ログインできませんでした（'+e.type+'）'))}).requestAccessToken()}))}
+async function dfetch(url,opt={}){const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+sy.tok}});
+  if(r.status===401){sy.tok=null;sySave();throw new Error('need-login')}if(!r.ok)throw new Error('ドライブとの通信に失敗しました（'+r.status+'）');return r}
+async function dlist(){const out=[];let pt='';do{const j=await (await dfetch(`${DAPI}?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name)${pt?'&pageToken='+pt:''}`)).json();out.push(...(j.files||[]));pt=j.nextPageToken}while(pt);return out}
+async function dput(name,blob,id){if(id)return (await dfetch(`${DUP}/${id}?uploadType=media&fields=id,name`,{method:'PATCH',body:blob})).json();
+  const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name,parents:['appDataFolder']})],{type:'application/json'}));fd.append('file',blob);
+  return (await dfetch(`${DUP}?uploadType=multipart&fields=id,name`,{method:'POST',body:fd})).json()}
+const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
+const META=['key','id','ts','u','memo','dist','lat','lon','manual','ph'];
+const meta=v=>Object.fromEntries(META.filter(k=>v[k]!==undefined).map(k=>[k,v[k]]));
+function syncSoon(){if(!sy.on)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(false),1500)}
+async function syncNow(interactive){if(!sy.on&&!interactive)return;if(syncing){syncAgain=true;return}syncing=true;syUI('同期しています…');
+  try{await getToken(interactive);
+    const files=await dlist(),byName=new Map(files.map(f=>[f.name,f]));
+    const idx=byName.get('stamps.json');let R={v:1,stamps:{},del:{}};if(idx)R=await (await dfetch(`${DAPI}/${idx.id}?alt=media`)).json();R.stamps=R.stamps||{};R.del=R.del||{};
+    const local=new Map();for(const a of [...stamps.values()])for(const v of [...a]){let w=v;if(!v.ph||v.ph.length!==v.photos.length){w=await putStamp({...v,ph:await Promise.all(v.photos.map(sha))},true)}local.set(w.key,w)}
+    const del={...R.del};for(const[k,t]of Object.entries(sy.del))del[k]=Math.max(del[k]||0,t);
+    const out={},need=[];let down=0,up=0,gone=0;
+    for(const k of new Set([...local.keys(),...Object.keys(R.stamps)])){const L=local.get(k),r=R.stamps[k],lu=L?(L.u||L.ts):0,ru=r?(r.u||r.ts):0;
+      if(del[k]&&del[k]>=Math.max(lu,ru)){if(L){await delStamp(L,true);gone++}continue}
+      if(L&&(!r||lu>=ru)){out[k]=meta(L);if(!r||lu>ru)up++;L.ph.forEach((h,i)=>need.push([h,L.photos[i]]));continue}
+      if(!byId[r.id])continue;
+      const photos=[],ph=[];for(const h of r.ph||[]){const f=byName.get('ph-'+h+'.jpg');if(!f)continue;photos.push(await (await dfetch(`${DAPI}/${f.id}?alt=media`)).blob());ph.push(h)}
+      await putStamp({...r,photos,ph},true);out[k]={...r};down++}
+    for(const[h,b]of need){const n='ph-'+h+'.jpg';if(!byName.has(n)){const f=await dput(n,b);byName.set(n,f)}}
+    const changed=up||gone||!idx||Object.keys(del).length!==Object.keys(R.del).length||Object.keys(out).length!==Object.keys(R.stamps).length;
+    if(changed)await dput('stamps.json',new Blob([JSON.stringify({v:1,app:'touring-goshuin',stamps:out,del})],{type:'application/json'}),idx&&idx.id);
+    sy.del=del;sy.last=Date.now();sySave();
+    if(down||gone){achRefresh(false);drawMarkers();renderBook();renderStat()}
+    syUI(down||gone?`同期しました（ほかの端末から${down}件${gone?`・消した回${gone}件`:''}）`:'同期しました',true);
+  }catch(e){syUI(e.message==='need-login'?'ログインの期限が切れました（1時間ごと）。「同期する」を押すと続きを同期します':e.message,false,e.message==='need-login')}
+  finally{syncing=false;if(syncAgain){syncAgain=false;syncSoon()}}}
+function syUI(msg,ok,needLogin){const m=$('#syMsg');if(msg!=null)m.textContent=msg;
+  const last=sy.last?`前回の同期：${fmtDate(sy.last)} ${new Date(sy.last).toTimeString().slice(0,5)}`:'';
+  $('#syLast').textContent=sy.on?last:'';$('#syBtn').textContent=sy.on?'同期する':'Googleでログインして同期を始める';$('#syOff').hidden=!sy.on;
+  const chip=$('#syncChip');chip.hidden=!(sy.on&&(needLogin||(!tokOK()&&!syncing)));chip.textContent=syncing?'同期中…':'同期する';}
+$('#syBtn').addEventListener('click',()=>syncNow(true));
+$('#syncChip').addEventListener('click',()=>{syncNow(true)});
+$('#syOff').addEventListener('click',()=>{try{sy.tok&&window.google?.accounts?.oauth2.revoke(sy.tok,()=>{})}catch(e){}sy={del:{}};sySave();syUI('同期をやめました。この端末の記録とドライブ上のデータはそのまま残ります');});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sy.on&&tokOK())syncNow(false)});
+
 /* ---- バックアップ ---- */
 const b2d=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 // 書き出しは ver:2（stamps：1回1件、photos は dataURL の配列）。読み込みは旧形式（ver:1 の visits、photo 1枚）にも対応。同じ回（id と時刻が同じ）は上書き
@@ -746,7 +811,7 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
   for(const v of [...(j.stamps||[]),...(j.visits||[])]){if(!byId[v.id]||typeof v.ts!=='number')continue;
     const photos=(await Promise.all((Array.isArray(v.photos)?v.photos:(v.photo?[v.photo]:[])).map(toBlob))).filter(Boolean);
     await putStamp({...v,photo:undefined,photos,memo:String(v.memo||'')});n++}
-  achRefresh(false);drawMarkers();renderBook();renderStat();toast(`${n}件の記録を読み込みました`)}catch(err){toast('読み込めませんでした')}e.target.value=''});
+  achRefresh(false);drawMarkers();renderBook();renderStat();syncSoon();toast(`${n}件の記録を読み込みました`)}catch(err){toast('読み込めませんでした')}e.target.value=''});
 
 /* ---- 検索 ---- */
 /* 全角半角・カタカナひらがな・空白の違いを吸収して部分一致 */
@@ -780,7 +845,7 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 
 /* ルート設計（js/route.js）と共有する */
 window.G={SPOTS,byId,CAT,visits,stamps,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,compactAttr,makeBases,baseGet,baseSet,baseSync,getPos,norm,go,closeSheet,PREFS,live};
-openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{achRefresh(false);drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh()});
+openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{achRefresh(false);drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh();syUI('');if(sy.on&&tokOK())syncNow(false)});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 }
 </script>

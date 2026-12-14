@@ -44,7 +44,8 @@ python3 tools/build_html.py
 - 現在地（`getPos`）: アプリを開いている間は watchPosition でGPSを温め、新しく精度のよい位置があれば即使う。なければ最大20秒測って一番精度のよい位置、GPSがつかめなければ精度を落とした測位（基地局・Wi-Fi）を使う。Googleマップの現在地はブラウザからは読めない
 - スタンプカード形式: 1スポットに何回でもスタンプを押せる（10マスずつのカード）。1回ごとに日時・距離・メモ・写真（複数枚、あとから足せる）を記録し、回ごとに消せる。達成率・地図の「獲得済み」は1回以上押したスポット数
 - 実績: template の `ACH`。スタンプの記録から毎回計算し、localStorage `goshuin-ach` にお知らせ済み（seen）と称号（title）だけ保存。都県で10か所（10未満の都県は全部）→ その都県のスタンプが金縁、九都県踏破 → ヘッダーの印が金色。secret は解除までヒントだけ表示。新しく解除するとスタンプ保存後にお知らせ（初回起動時に満たしているものは黙ってお知らせ済みにする）
-- 記録は端末のIndexedDB（DB名 `goshuin` v2、ストア `stamps`：key=`スポットid:時刻`、id にインデックス、photos は Blob の配列）のみに保存。サーバーには送らない。v1 の `visits` ストア（1スポット1件・photo 1枚）は開いたときに stamps へ写し、念のため残している。本体では `stamps`（id→配列）と `visits`（id→最初の回）を持ち、route.js は `G.visits` を使う。達成タブからJSONで書き出し（ver:2、stamps）/読み込み（ver:1 の visits にも対応）
+- 記録は端末のIndexedDB（DB名 `goshuin` v2、ストア `stamps`：key=`スポットid:時刻`、id にインデックス、photos は Blob の配列、u=更新時刻、ph=写真のハッシュ）に保存。サーバーには送らない（同期をオンにしたときだけ本人のGoogleドライブへ）。v1 の `visits` ストア（1スポット1件・photo 1枚）は開いたときに stamps へ写し、念のため残している。本体では `stamps`（id→配列）と `visits`（id→最初の回）を持ち、route.js は `G.visits` を使う。達成タブからJSONで書き出し（ver:2、stamps）/読み込み（ver:1 の visits にも対応）
+- 同期（任意）: 本人のGoogleドライブのアプリ専用フォルダ（appDataFolder、スコープ drive.appdata のみ）。Google Cloud プロジェクト touring-stamp-card の OAuth クライアントID（ウェブ、生成元 https://dualshock32146-maker.github.io、template の `GCID`。シークレットは使わない）で Google Identity Services のトークン（1時間）を取る。ドライブには stamps.json（回ごとのメタ情報と消した回 del）と写真 ph-<SHA-256先頭32桁>.jpg。回ごとに u の新しいほうを採用、del の時刻が u 以降なら消す。端末側の状態は localStorage `goshuin-sync`。トークンが切れるとヘッダーに「同期する」ボタン（ポップアップはタップからでないと開けないため自動ではログインし直さない）。保存ルート・称号は同期しない
 - spotのidは道の駅=P35の行番号（m123）、ダム=W01の行番号（d530）またはダムカード番号（dk220）、牧場=ranches.jsonのid（f0）。データを作り直すとidがずれて既存の記録と対応しなくなるので、作り直すときはid対応に注意
 - 地図: 標準はOpenStreetMapタイル、切替で地理院（標準/淡色/航空写真）。Googleマップのタイルは規約上使わない
 - 利用者はスマホ中心。タップ領域は大きめに、文言は日本語
