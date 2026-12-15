@@ -16,7 +16,7 @@
 <style>
 /*
 VOICE: 旅先で押すスタンプカード。静かで手仕事の気配、でも操作はきびきび。
-IDEA: 和紙の帳面＋朱肉の印。地図は旅程、印は記録。
+IDEA: 和紙の帳面＋朱肉の印。地図は道しるべ、印は記録。
 PICTURE: 全画面の地図と、獲得時にぽんと押されるスタンプ。
 COLOUR/TYPE: 和紙#f5efe2、墨#24211d、朱#b8322a、藍#24507a、若草#4f7d32。見出しZen Old Mincho、本文Noto Sans JP。
 LAYOUT: 上に絞り込み、下にタブ、詳細は下から出るシート。
@@ -109,6 +109,23 @@ textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius
 .achpop small{display:block;color:#9a7a12;font-weight:700;letter-spacing:1px}.achpop b{display:block;font:900 24px "Zen Old Mincho",serif;margin:8px 0 6px}.achpop p{margin:4px 0}.achpop .rw{color:#9a7a12;font-weight:700}.achpop .btn{margin-top:12px;width:100%}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 h1 .seal.gold{border-color:#c9a227;color:#c9a227;background:color-mix(in srgb,#c9a227 12%,transparent)}
+.rsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.rsum div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--sub)}.rsum b{display:block;font:900 20px "Zen Old Mincho",serif;color:var(--ink)}
+.rcard{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;font:inherit;color:inherit}
+.rcard b{font:900 16px "Zen Old Mincho",serif}.rcard .m{font-size:13px;color:var(--sub);margin-top:3px}.rcard .st{font-size:12px;color:var(--sub);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rideov{position:fixed;inset:0;z-index:1100;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.rideov-in{max-width:760px;margin:0 auto;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}
+.rhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rhead h3{flex:1;margin:0;font:900 19px "Zen Old Mincho",serif}
+.rmapbox{height:260px;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:10px 0}
+.rstats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:6px 0}.rstats b{font:900 22px "Zen Old Mincho",serif}
+.rstops{list-style:none;margin:8px 0;padding:0}.rstops li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rstops li .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.rstops li .n.s{background:var(--ink)}.rstops li span.t{color:var(--sub);font-size:12px;margin-left:auto;white-space:nowrap}
+.rstops li button{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer;font-size:15px}
+.rf2{display:block;margin-top:10px;font-size:13px;color:var(--sub)}.rf2 input,.rf2 select{display:block;width:100%;margin-top:4px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);font-size:16px;color:var(--ink)}
+.rchk2{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.rchk2 input{width:20px;height:20px}
+.rres{margin-top:4px;display:flex;flex-direction:column;gap:4px}.rres button{text-align:left;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:6px 10px;font-size:14px;cursor:pointer}
+.exm{width:24px;height:24px;border-radius:6px;background:var(--c);color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 12px "Noto Sans JP",sans-serif;box-shadow:0 1px 4px #0005}
 .page{position:relative}.times{position:absolute;top:6px;right:8px;font:700 11px "Noto Sans JP";font-style:normal;color:#fff;background:var(--acc);border-radius:999px;padding:1px 7px}
 :focus-visible{outline:3px solid #2b7de9;outline-offset:2px}
 /* スタンプ帳 */
@@ -167,81 +184,6 @@ h1 .seal.gold{border-color:#c9a227;color:#c9a227;background:color-mix(in srgb,#c
 .wxw{margin-top:6px;font-size:13px;font-weight:700;color:var(--acc)}
 .links a{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:8px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 .links a span{font-size:12px;color:var(--sub)}
-/* ルート設計 */
-.rt{display:flex;flex-direction:column;min-height:100%}
-.rmap{position:relative;height:46vh;min-height:260px;flex:none}
-#rmap{position:absolute;inset:0;background:var(--bg)}
-.rtool{position:absolute;z-index:450;left:8px;right:56px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.rtool button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:0;background:var(--paper);color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 1px 6px #0003;cursor:pointer}
-.rtool button[aria-pressed=true]{background:var(--acc);color:#fff}
-.trleg{position:absolute;z-index:450;left:8px;bottom:54px;display:flex;align-items:center;gap:4px;background:var(--paper);border-radius:999px;box-shadow:0 1px 6px #0003;padding:4px 10px;font-size:12px}
-.trleg[hidden]{display:none}.trleg b{margin-right:4px}.trleg i{width:16px;height:5px;border-radius:3px;margin-left:6px}
-.rmap .radar{top:8px;bottom:auto;left:52px;right:56px}
-.rpanel{flex:1;background:var(--bg)}
-.rtabs{display:flex;position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
-.rtabs button{flex:1;min-height:46px;border:0;background:none;border-bottom:3px solid transparent;font-weight:700;color:var(--sub);cursor:pointer}
-.rtabs button[aria-current=true]{color:var(--ink);border-color:var(--acc)}
-.rpane{display:none;padding:12px 14px 28px}.rpane.on{display:block}
-.rstat{margin:0;font-size:13px;padding:8px 14px;background:color-mix(in srgb,var(--d) 10%,transparent);color:var(--ink)}
-.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.sum div{display:flex;flex-direction:column}
-.sum b{font:900 22px/1.15 "Zen Old Mincho",serif;white-space:nowrap;font-variant-numeric:tabular-nums}.sum b small{font:700 12px "Noto Sans JP";margin-left:2px}
-.sum span{font-size:12px;color:var(--sub)}
-.rwarn{margin:10px 0 0;font-size:13px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--ink)}.rwarn:empty{display:none}
-.rset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.rf{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:3px}
-.rpanel select,.rpanel input[type=time],.rpanel input[type=text],.rpanel input[type=password],.rpanel input[type=search]{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--paper);width:100%;font-size:16px}
-.rchk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}.rchk input{width:20px;height:20px;accent-color:var(--acc)}
-ol.stops{list-style:none;margin:0;padding:0}
-.stops li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
-.stops .n{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
-.stops .n.s{border-radius:6px;background:var(--ink);color:var(--bg)}.stops .n.h{border-radius:6px;background:#2b6fd6;font-size:11px}
-.stops b{display:block;font-size:15px;line-height:1.3}
-.stops small{display:block;color:var(--sub);font-size:12px}
-.stops .ops{grid-column:2;display:flex;gap:4px}
-.ops button,.ops select{height:36px!important;min-height:0!important;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:14px;padding:0 8px;min-width:40px;width:auto!important;cursor:pointer}
-.leg{grid-column:1/3;font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-left:40px}
-.leg .busy{color:var(--acc);font-weight:700}
-.hwt{min-height:30px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center}
-.hwt[aria-pressed=true],.hwt.on{background:#2b6fd6;border-color:#2b6fd6;color:#fff}
-.rwx{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;background:var(--line);color:var(--ink)}
-.rwx.rain{background:color-mix(in srgb,var(--d) 22%,transparent);font-weight:700}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:baseline}
-.rbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.rbtns .btn{flex:1 1 auto;min-height:44px;font-size:14px}
-.rpanel h3{font:900 16px "Zen Old Mincho",serif;margin:18px 0 6px}
-.note{font-size:12px;color:var(--sub);margin:6px 0 0}
-.rpanel .empty{padding:12px 0;text-align:left;font-size:14px}
-.sv{display:inline-flex;gap:2px}
-.sv button{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-size:13px;cursor:pointer}
-#saved{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--paper)}
-.card.in{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.card h4{margin:0 0 2px;font-size:15px;line-height:1.35}
-.card .c{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.card .c i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.card p{margin:4px 0 8px;font-size:13px;color:var(--sub)}
-.card .ph{font-size:13px;margin:4px 0 8px;padding-left:8px;border-left:3px solid #0f8a8a}
-.card .r{display:flex;gap:6px;margin-top:8px}.card .r button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:13px;cursor:pointer}
-.card .r .add{flex:1;font-weight:700}.card.in .r .add{background:var(--acc);color:#fff;border-color:var(--acc)}
-.cand{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--paper)}
-.cand h4{margin:0;font:900 17px "Zen Old Mincho",serif}.cand .m{font-size:13px;color:var(--sub);margin:2px 0 6px}
-.cand ol{margin:0 0 10px;padding-left:20px;font-size:14px}
-.cand .btn{flex:1 1 120px}
-.cand.pv{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-#aMoods,#cats,#rPref{flex-wrap:wrap;margin:6px 0 10px}
-#rPref .chip{min-height:36px;padding:4px 11px}
-.sh{border:1.5px solid #2b6fd6;border-radius:12px;padding:12px;margin-top:10px;display:none}.sh.on{display:block}
-.rpin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#b8322a;color:#fff;font:700 12px "Noto Sans JP",sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
-.rpin.s span{border-radius:6px;background:#24211d}.rpin.h span{border-radius:6px;background:#2b6fd6;font-size:10px}
-.leaflet-div-icon.rpin{background:none;border:0}
-.pp-add,.pp-info{min-height:36px;padding:0 10px;border-radius:8px;border:0;background:#b8322a;color:#fff;font-weight:700;cursor:pointer}
-.pp-info{background:#6d655a}
-@media(min-width:900px){
- .rt{flex-direction:row;height:100%}
- .rmap{height:auto;flex:1}
- .rpanel{width:430px;flex:none;overflow-y:auto;border-left:1px solid var(--line)}
-}
 </style>
 </head>
 <body>
@@ -254,95 +196,20 @@ ol.stops{list-style:none;margin:0;padding:0}
     <button class="chip" data-cat="d" style="--c:var(--d)" aria-pressed="true"><i></i>ダム</button>
     <button class="chip" data-cat="f" style="--c:var(--f)" aria-pressed="true"><i></i>牧場</button>
     <button class="chip" id="onlyNew" aria-pressed="false">未獲得のみ</button>
+    <button class="chip" id="exSpot" data-ex="spot" style="--c:#7a4fd6" aria-pressed="false"><i style="border-radius:3px"></i>スポット</button>
+    <button class="chip" id="exOnsen" data-ex="onsen" style="--c:#d98a00" aria-pressed="false"><i style="border-radius:3px"></i>温泉</button>
     <label class="chip"><select id="prefSel" aria-label="都県"><option value="">全都県</option></select></label>
   </div>
   <div class="sres" id="sres" role="listbox" aria-label="検索結果"></div>
 </header>
 <main>
   <section class="view on" id="v-map"><div id="map"></div><button class="fab" id="locate" aria-label="現在地"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="fab tr" id="traffic" aria-label="この辺りの渋滞情報">渋滞</button><div class="radar" id="radarBar" hidden></div></section>
-  <section class="view" id="v-route"><div class="rt">
-    <div class="rmap"><div id="rmap"></div><div class="radar" id="rRadar" hidden></div><div class="trleg" id="rTrLeg" hidden><b>渋滞</b><i style="background:#1fb35b"></i>順調<i style="background:#ffc105"></i>やや混雑<i style="background:#f4320b"></i>渋滞<i style="background:#8c0b0b"></i>停滞</div>
-      <div class="rtool"><button id="rPick" aria-pressed="false">地図から地点を追加</button><button id="rTrafficInfo">渋滞情報を見る</button><button id="rTraffic" aria-pressed="false">渋滞レイヤー</button><button id="rScan">展望スポットを探す</button></div></div>
-    <div class="rpanel">
-      <div class="rtabs" id="rtabs" aria-label="ルート設計"><button data-tab="route" aria-current="true">行程</button><button data-tab="spots" aria-current="false">候補</button><button data-tab="auto" aria-current="false">おまかせ</button><button data-tab="conf" aria-current="false">設定</button></div>
-      <p class="rstat" id="rStatus" hidden></p>
-      <section class="rpane on" id="p-route">
-        <div class="sum">
-          <div><b id="sKm">0<small>km</small></b><span>走行距離</span></div>
-          <div><b id="sTime">0:00</b><span>所要（休憩込み）</span></div>
-          <div><b id="sEnd">--:--</b><span id="sEndL">帰着</span></div>
-          <div><b id="sSig">-</b><span>信号（下道）</span></div>
-          <div><b id="sDelay">-</b><span>渋滞による遅れ</span></div>
-          <div><b id="sHw">0<small>km</small></b><span>高速区間</span></div>
-        </div>
-        <p class="rwarn" id="rWarn"></p>
-        <div class="rset">
-          <label class="rf">出発地<select id="start"></select></label>
-          <label class="rf">出発時刻<input type="time" id="dep" value="09:00"></label>
-          <label class="rf">出発日<select id="day"><option value="0">今日</option><option value="1">明日</option><option value="2">あさって</option><option value="3">3日後</option><option value="4">4日後</option><option value="5">5日後</option><option value="6">6日後</option></select></label>
-          <label class="rchk" style="align-self:end"><input type="checkbox" id="loop" checked>出発地に戻る</label>
-        </div>
-        <p class="note" style="margin:0 0 6px">区間ごとの「下道／高速」ボタンで、その区間に高速道路を使うかを切り替えられます。各地点には到着時刻の天気予報が出ます。</p>
-        <ol class="stops" id="stops"></ol>
-        <div class="rbtns">
-          <button class="btn" id="addSh" style="border-color:#2b6fd6;color:#2b6fd6">＋ 首都高区間</button>
-          <button class="btn ghost" id="opt">近い順に並べ替え</button>
-          <button class="btn ghost" id="undo">元に戻す</button>
-          <button class="btn ghost" id="clr">クリア</button>
-        </div>
-        <div class="sh" id="shBox">
-          <b style="font-size:14px">首都高区間を追加</b>
-          <p class="note" style="margin:2px 0 8px">入口と出口を選ぶと、この区間だけ首都高を使います。周回したいときは経由JCTを足してください（例：C1なら江戸橋JCT・谷町JCTなど）。</p>
-          <label class="rf">入口<input type="search" id="shIn" list="rampList" placeholder="例：高松"></label>
-          <label class="rf" style="margin-top:6px">経由（JCT・PA、任意・カンマ区切り）<input type="text" id="shVia" placeholder="例：辰巳JCT, 有明JCT"></label>
-          <label class="rf" style="margin-top:6px">出口<input type="search" id="shOut" list="rampList" placeholder="例：板橋本町"></label>
-          <datalist id="rampList"></datalist>
-          <div class="rbtns"><button class="btn pri" id="shOk">この区間を追加</button><button class="btn ghost" id="shCancel">閉じる</button></div>
-          <p class="note" id="shMsg"></p>
-        </div>
-        <h3>ナビ・ファイルに渡す</h3>
-        <div class="rbtns" style="margin-top:0" id="gmLinks"></div>
-        <div class="rbtns"><button class="btn ghost" id="gpx">GPXを保存</button><button class="btn ghost" id="rCopy">行程をコピー</button></div>
-        <p class="note">Googleマップは区間ごとの「高速なし」を指定できないため、ナビ上で経路が変わることがあります。走るルートを確実に再現したいときは、GPXをナビアプリに読み込んでください。</p>
-        <h3>保存したルート</h3>
-        <div style="display:flex;gap:6px"><input type="text" id="sname" placeholder="ルート名" maxlength="40"><button class="btn" id="rSave" style="flex:0 0 auto">保存</button></div>
-        <div id="saved"></div>
-      </section>
-      <section class="rpane" id="p-spots">
-        <div class="chips" id="cats"></div>
-        <div class="chips" id="rPref" role="group" aria-label="都県（複数選択可）"></div><input type="search" id="rq" placeholder="名前・キーワードで絞り込み" autocomplete="off">
-        <p class="note" id="rSortNote"></p>
-        <div id="grid" style="margin-top:10px"></div>
-      </section>
-      <section class="rpane" id="p-auto">
-        <p style="margin:0 0 10px;font-size:14px">使える時間と雰囲気を選ぶと、道の駅・ダム・牧場と都内の名所から周回ルートの候補を3つ作ります。選んだあと、実際の道路で距離と時間を計算し直します。</p>
-        <label class="rf">使える時間（休憩込み）<select id="aHours"></select></label>
-        <label class="rf" style="margin-top:8px">雰囲気・行き先（複数OK）</label>
-        <div class="chips" id="aMoods"></div>
-        <label class="rchk"><input type="checkbox" id="aNew" checked>未獲得のスポットを優先する</label>
-        <label class="rchk"><input type="checkbox" id="aHw">遠い区間は高速道路を使う</label>
-        <label class="rchk"><input type="checkbox" id="aPhoto">写真スポットを優先する</label>
-        <div class="rbtns"><button class="btn pri" id="aGo">候補を出す</button></div>
-        <div id="aOut" style="margin-top:12px"></div>
-      </section>
-      <section class="rpane" id="p-conf">
-        <h3 style="margin-top:0">渋滞データ（TomTom・任意）</h3>
-        <p class="note" style="margin:0 0 8px">TomTom Developer Portal で無料のAPIキーを取得して貼ると、渋滞レイヤーと、出発日時の予測渋滞を反映した所要時間が使えます。キーはこのブラウザにだけ保存されます。キーがなくても「渋滞情報を見る」からGoogleマップ・JARTICなどで確認できます。</p>
-        <input type="password" id="ttKey" placeholder="TomTom APIキー" autocomplete="off">
-        <div class="rbtns"><button class="btn" id="ttSave">保存</button><button class="btn ghost" id="ttDel">削除</button></div>
-        <p class="note" id="ttMsg"></p>
-        <h3>走り方</h3>
-        <label class="rf">渋滞データがないときの時間の見積もり<select id="pace"><option value="0.9">のんびり（遅め）</option><option value="1" selected>ふつう</option><option value="1.1">きびきび</option></select></label>
-        <h3>データの出典</h3>
-        <p class="note">ルート検索：Valhalla（FOSSGIS）。信号・展望スポット・首都高出入口：OpenStreetMap（Overpass API）。天気：Open-Meteo。雨雲：気象庁。渋滞：TomTom。都内の名所の座標は概略で、営業時間や二輪の通行規制は出発前に確認してください。</p>
-      </section>
-    </div>
-  </div></section>
   <section class="view" id="v-book"><div class="wrap">
     <h3>スタンプ帳</h3><p class="lead" id="bookLead"></p>
     <div class="seg" id="bookSeg"></div>
     <div class="book" id="book"></div>
   </div></section>
+  <section class="view" id="v-ride"><div class="wrap" id="ridePane"></div></section>
   <section class="view" id="v-stat"><div class="wrap">
     <h3>達成率</h3><p class="lead">関東1都6県＋山梨・静岡</p>
     <div class="total" id="total"></div>
@@ -358,13 +225,13 @@ ol.stops{list-style:none;margin:0;padding:0}
       <h3 style="font-size:16px;margin-top:18px">記録のバックアップ</h3>
       <p class="lead">記録はこの端末のブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください（写真も含みます）。</p>
       <div class="row"><button class="btn" id="exp">書き出す</button><label class="btn ghost">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div>
-      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します（ルート設計ではTomTomのキーがあれば所要時間に反映）。<br>ルート検索：Valhalla（FOSSGIS）／信号・首都高出入口・展望スポット：OpenStreetMap（Overpass API）。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）に、国交省「道の駅」一覧（2026年12月時点）で新しい駅・改名を反映。ダムは国交省「ダムカード配布場所一覧」に載る見学可能なもの（配布場所は2026年10月時点）。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
+      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します。<br>ライド記録の距離：Valhalla（FOSSGIS、OpenStreetMapの道路データ）。都内のスポット・温泉の座標は概略です。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）に、国交省「道の駅」一覧（2026年12月時点）で新しい駅・改名を反映。ダムは国交省「ダムカード配布場所一覧」に載る見学可能なもの（配布場所は2026年10月時点）。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
     </div>
   </div></section>
 </main>
 <nav>
   <button data-v="map" aria-current="true"><b>地図</b>さがす</button>
-  <button data-v="route"><b>旅程</b>ルート設計</button>
+  <button data-v="ride"><b>ライド</b>走った記録</button>
   <button data-v="book"><b>帳面</b>あつめた印</button>
   <button data-v="stat"><b>達成</b>都県別</button>
 </nav>
@@ -373,6 +240,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 <div class="sheet" id="sheet" role="dialog" aria-modal="false"><div class="grab"></div><button class="sheetx" id="sheetX" aria-label="閉じる">×</button><div id="sheetBody"></div></div>
 <div class="stampfx" id="fx"></div>
 <div class="achpop" id="achPop" role="dialog" aria-live="polite"><div></div></div>
+<div class="rideov" id="rideOv" hidden><div class="rideov-in" id="rideIn"></div></div>
 <div class="lb" id="lb" role="dialog" aria-label="写真"><img alt="記録写真"></div>
 <div class="toast" id="toast"></div>
 <div class="dlg" id="dlg"><div><p id="dlgMsg"></p><div class="row"><button class="btn ghost" id="dlgNo">やめる</button><button class="btn pri" id="dlgYes">削除する</button></div></div></div>
@@ -390,14 +258,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* ---- IndexedDB ---- */
 // スタンプカード形式：1スポットに何回でも押せる。1回＝1レコード（stamps ストア、key=スポットid:時刻）。
 // 旧版（v1）は visits ストアに1スポット1件（photo 1枚）だったので、開いたときに stamps へ写す（visits は念のため残す）
-// stamps: スポットid → その記録の配列（古い順）。visits: スポットid → 最初の記録（「獲得済み」の判定・件数用。route.js も使う）
+// stamps: スポットid → その記録の配列（古い順）。visits: スポットid → 最初の記録（「獲得済み」の判定・件数用。ride.js も使う）
 let idb;const stamps=new Map(),visits=new Map();
 const skey=v=>v.id+':'+v.ts;
 function normStamp(v){const photos=Array.isArray(v.photos)?v.photos.filter(Boolean):(v.photo?[v.photo]:[]);const o={...v,photos,key:v.key||skey(v)};delete o.photo;return o}
-function openDB(){return new Promise((ok,ng)=>{const r=indexedDB.open('goshuin',2);
+function openDB(){return new Promise((ok,ng)=>{const r=indexedDB.open('goshuin',3);
   r.onupgradeneeded=e=>{const db=r.result,t=r.transaction;if(!db.objectStoreNames.contains('visits'))db.createObjectStore('visits',{keyPath:'id'});
     if(!db.objectStoreNames.contains('stamps')){const st=db.createObjectStore('stamps',{keyPath:'key'});st.createIndex('id','id');
-      if(e.oldVersion>=1){const q=t.objectStore('visits').getAll();q.onsuccess=()=>q.result.forEach(v=>st.put(normStamp(v)))}}};
+      if(e.oldVersion>=1){const q=t.objectStore('visits').getAll();q.onsuccess=()=>q.result.forEach(v=>st.put(normStamp(v)))}}
+    if(!db.objectStoreNames.contains('rides'))db.createObjectStore('rides',{keyPath:'key'})};
   r.onsuccess=()=>{idb=r.result;ok()};r.onerror=()=>ng(r.error)})}
 function tx(mode){return idb.transaction('stamps',mode).objectStore('stamps')}
 function index(){visits.clear();for(const[id,a]of stamps){a.sort((x,y)=>x.ts-y.ts);if(a.length)visits.set(id,a[0]);else stamps.delete(id)}}
@@ -406,6 +275,13 @@ function loadAll(){return new Promise(ok=>{const q=tx('readonly').getAll();q.ons
 function putStamp(v,keepU){v=normStamp(v);if(!keepU||!v.u)v.u=Date.now();return new Promise((ok,ng)=>{const q=tx('readwrite').put(v);q.onsuccess=()=>{const a=stamps.get(v.id)||[];const i=a.findIndex(x=>x.key===v.key);if(i>=0)a[i]=v;else a.push(v);stamps.set(v.id,a);index();ok(v)};q.onerror=()=>ng(q.error)})}
 // fromSync でない削除は、ほかの端末にも消したことを伝えるため sy.del に記録する
 function delStamp(v,fromSync){if(!fromSync&&window.syncDel)syncDel(v.key);return new Promise(ok=>{const q=tx('readwrite').delete(v.key);q.onsuccess=()=>{stamps.set(v.id,(stamps.get(v.id)||[]).filter(x=>x.key!==v.key));index();ok()};q.onerror=()=>ok()})}
+// ライド記録（js/ride.js が画面を担当）。key='r:'+作成時刻。photos は Blob の配列、u=更新時刻、ph=写真のハッシュ（同期用）
+const rides=new Map();
+function rtx(mode){return idb.transaction('rides',mode).objectStore('rides')}
+function loadRides(){return new Promise(ok=>{try{const q=rtx('readonly').getAll();q.onsuccess=()=>{rides.clear();q.result.forEach(v=>rides.set(v.key,v));ok()};q.onerror=()=>ok()}catch(e){ok()}})}
+function putRide(v,keepU){v={...v,photos:(v.photos||[]).filter(Boolean)};if(!v.key)v.key='r:'+Date.now();if(!keepU||!v.u)v.u=Date.now();
+  return new Promise((ok,ng)=>{const q=rtx('readwrite').put(v);q.onsuccess=()=>{rides.set(v.key,v);ok(v)};q.onerror=()=>ng(q.error)})}
+function delRide(v,fromSync){if(!fromSync&&window.syncDel)syncDel(v.key);return new Promise(ok=>{const q=rtx('readwrite').delete(v.key);q.onsuccess=()=>{rides.delete(v.key);ok()};q.onerror=()=>ok()})}
 const nStamps=()=>{let n=0;for(const a of stamps.values())n+=a.length;return n};
 
 /* ---- helpers ---- */
@@ -464,7 +340,7 @@ function compactAttr(m){const a=m.attributionControl;a.setPrefix(false);a.setPos
   c.addEventListener('click',e=>{if(c.classList.contains('mini')){e.preventDefault();c.classList.remove('mini');clearTimeout(t);t=setTimeout(fold,6000)}})}
 compactAttr(map);
 const rend=L.canvas({tolerance:14,padding:.3});
-/* 背景地図。地図タブと旅程タブで同じ選択肢を使い、選んだものは両方の地図で共有する（goshuin-base） */
+/* 背景地図。地図タブとライド記録の地図で同じ選択肢を使い、選んだものを共有する（goshuin-base） */
 const GSIA='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>';
 const BASEDEF={
  '標準（OSM）':['https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}],
@@ -480,7 +356,7 @@ const BASE=makeBases();
 BASE[baseGet()].addTo(map);
 /* 雨雲レーダー（気象庁 高解像度降水ナウキャスト）。最新時刻を targetTimes から取る */
 /* 雨雲レーダー（気象庁）。現在は実況、1時間先まではナウキャスト、その先〜約15時間先は降水短時間予報。
-   時刻のスライダーと再生で追える。地図タブと旅程タブの地図で共用 */
+   時刻のスライダーと再生で追える。地図タブで使う */
 const JMA='https://www.jma.go.jp/bosai/jmatile/data/';
 const jt=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12)));
 const p2=n=>String(n).padStart(2,'0');
@@ -540,7 +416,7 @@ function drawMarkers(){
   for(const s of SPOTS){if(!shown(s))continue;const got=visits.has(s.id),col=CAT[s.c].c;
     L.circleMarker([s.la,s.lo],{renderer:rend,bubblingMouseEvents:false,radius:got?9:8,color:got?'#fff':col,weight:got?2.5:3,fillColor:got?col:'#fff',fillOpacity:1})
      .on('click',()=>openSpot(s.id)).addTo(layer)}
-  $('#count').textContent=`${visits.size} / ${SPOTS.filter(live).length} 印`;drawLabels();window.ROUTE&&ROUTE.refresh();
+  $('#count').textContent=`${visits.size} / ${SPOTS.filter(live).length} 印`;drawLabels();
 }
 /* ズーム11以上で画面内のスポット名を常時表示 */
 function drawLabels(){
@@ -555,7 +431,28 @@ for(const p of PREFS)$('#prefSel').insertAdjacentHTML('beforeend',`<option>${p}<
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('button.chip');if(!b)return;
   if(b.dataset.cat){const c=b.dataset.cat;filt.cats.has(c)?filt.cats.delete(c):filt.cats.add(c);b.setAttribute('aria-pressed',filt.cats.has(c))}
   else if(b.id==='onlyNew'){filt.onlyNew=!filt.onlyNew;b.setAttribute('aria-pressed',filt.onlyNew)}
+  else if(b.dataset.ex){exOn[b.dataset.ex]=!exOn[b.dataset.ex];try{localStorage.setItem('goshuin-extra',JSON.stringify(exOn))}catch(e){}drawExtra();return}
   drawMarkers();renderBook()});
+/* 都内のスポット・温泉（js/sights.js の SIGHTS）。スタンプの対象ではなく、地図に重ねて見るだけ。
+   はじめは出さず、上の「スポット」「温泉」ボタンで表示（選択は localStorage goshuin-extra に保存） */
+let exOn=(()=>{try{return JSON.parse(localStorage.getItem('goshuin-extra'))||{}}catch(e){return{}}})();
+const exLayer=L.layerGroup().addTo(map);
+const EXCH={bay:'海',view:'景',pass:'峠',onsen:'湯',rest:'P',food:'食'};
+function drawExtra(){exLayer.clearLayers();
+  document.querySelectorAll('#filters [data-ex]').forEach(b=>b.setAttribute('aria-pressed',!!exOn[b.dataset.ex]));
+  for(const x of window.SIGHTS||[]){const k=x.cat==='onsen'?'onsen':'spot';if(!exOn[k])continue;const col=(window.SIGHT_CATS[x.cat]||['','#7a4fd6'])[1];
+    L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:`<div class="exm" style="--c:${col}">${EXCH[x.cat]||'●'}</div>`,iconSize:[24,24],iconAnchor:[12,12]}),title:x.name})
+      .bindTooltip(x.name,{direction:'top',offset:[0,-10]}).on('click',()=>openSight(x)).addTo(exLayer)}}
+function openSight(x){const id='sight:'+x.id;freeURLs();cur=id;highlight(null);const sc=window.SIGHT_CATS[x.cat]||['スポット','#7a4fd6'];
+  const nav=`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=driving`;
+  const far=mePos?`<span> · ここから約${fmtD(dist(mePos.latitude,mePos.longitude,x.lat,x.lng))}</span>`:'';
+  body.innerHTML=`<span class="cat" style="--c:${sc[1]}">${esc(sc[0])}</span><h2>${esc(x.name)}</h2><div class="meta">東京都${far}</div>
+  ${x.note?`<p style="margin:8px 0 0">${esc(x.note)}</p>`:''}${x.photo?`<div class="meta" style="margin-top:6px">写真：${esc(x.photo)}</div>`:''}
+  <p class="meta" style="margin-top:6px">${x.id==='tatsumi'?'首都高からのみ入れます。':''}座標は概略です。営業時間・駐輪の可否は出発前に確認してください（スタンプの対象外）。</p>
+  <div class="row"><a class="btn pri" href="${nav}" target="_blank" rel="noopener">ナビで向かう</a><a class="btn ghost" href="https://www.google.com/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener">調べる</a></div>
+  <div class="wx" id="wx"><h4>天気<span>読み込み中…</span></h4></div>`;
+  sheet.classList.add('on');loadWx({id,la:x.lat,lo:x.lng})}
+window.addEventListener('load',drawExtra);
 $('#prefSel').addEventListener('change',e=>{filt.pref=e.target.value;drawMarkers();renderBook();
   const pts=SPOTS.filter(shown).map(s=>[s.la,s.lo]);if(pts.length)map.fitBounds(pts,{padding:[30,30]})});
 $('#locate').addEventListener('click',async()=>{toast('現在地を測っています…');try{let first=true;const c=await getPos(p=>{showMe(p,first);first=false});showMe(c,true);if(c.accuracy>300)toast(`現在地の誤差が大きめです（約${fmtD(c.accuracy)}）`)}catch(e){toast(e.message)}});
@@ -632,12 +529,11 @@ function openSpot(id,detail){
   <div class="msg" id="msg"></div><div id="form"></div>
   ${list.length?cardHTML(s,list):''}
   <div class="wx" id="wx"><h4>天気<span>読み込み中…</span></h4></div>
-  <div class="row"><a class="btn ghost" href="${gTraffic(s.la,s.lo,13)}" target="_blank" rel="noopener">周辺の渋滞を見る</a>${window.ROUTE?`<button class="btn ghost" id="toRoute">${ROUTE.has(id)?'ルートから外す':'ルートに追加'}</button>`:''}</div>`;
+  <div class="row"><a class="btn ghost" href="${gTraffic(s.la,s.lo,13)}" target="_blank" rel="noopener">周辺の渋滞を見る</a></div>`;
   sheet.classList.add('on');loadWx(s);
   if(list.length){showStampDetail(s,list,detail!=null&&list[detail]?detail:list.length-1);
     body.querySelector('.slots').addEventListener('click',e=>{const b=e.target.closest('.slot.on');if(b)showStampDetail(s,list,+b.dataset.i)})}
   $('#check').addEventListener('click',()=>checkIn(s));
-  $('#toRoute')?.addEventListener('click',e=>{const on=ROUTE.toggle(id);e.target.textContent=on?'ルートから外す':'ルートに追加';toast(on?'ルートに追加しました（「道程」タブ）':'ルートから外しました')});
 }
 // 獲得判定の半径。スマホのGPS誤差が数百mになることがあるので、どのスポットも最低2km（spots.json の r がそれより大きければ r）
 const JUDGE_MIN=2000,judgeR=s=>Math.max(s.r||0,JUDGE_MIN);
@@ -697,7 +593,7 @@ const prefTot=p=>SPOTS.filter(s=>live(s)&&s.p===p).length;
 function achCtx(){const all=[];for(const a of stamps.values())for(const v of a)if(byId[v.id])all.push({v,s:byId[v.id]});
   const gotS=[...new Set(all.map(x=>x.s.id))].map(id=>byId[id]),days=new Map();
   all.forEach(x=>{const d=new Date(x.v.ts),k=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();if(!days.has(k))days.set(k,[]);days.get(k).push(x)});
-  return{all,gotS,days:[...days.values()],cnt:f=>gotS.filter(f).length}}
+  return{all,gotS,days:[...days.values()],cnt:f=>gotS.filter(f).length,rkm:[...rides.values()].reduce((a,r)=>a+(r.km||0),0)}}
 const dayMax=(c,f)=>Math.max(0,...c.days.map(f));
 const hourOf=x=>new Date(x.v.ts).getHours();
 const ACH=[
@@ -710,6 +606,9 @@ const ACH=[
   {id:'f3',name:'牧場めぐり',desc:'牧場3か所',prog:c=>[c.cnt(s=>s.c==='f'),3]},
   {id:'f10',name:'牧場の友',desc:'牧場10か所',prog:c=>[c.cnt(s=>s.c==='f'),10]},
   {id:'n50',name:'スタンプ帳がぱんぱん',desc:'スタンプを合計50回',prog:c=>[c.all.length,50]},
+  {id:'k300',name:'週末ライダー',desc:'ライド記録の合計300km',prog:c=>[Math.floor(c.rkm),300]},
+  {id:'k1000',name:'千里の道も',desc:'ライド記録の合計1000km',prog:c=>[Math.floor(c.rkm),1000]},
+  {id:'k5000',name:'ロングツアラー',desc:'ライド記録の合計5000km',prog:c=>[Math.floor(c.rkm),5000]},
   {id:'s_reg',secret:1,name:'常連さん',hint:'お気に入りの場所、ありますか？',desc:'同じスポットで5回スタンプ',prog:c=>[Math.max(0,...[...stamps.values()].map(a=>a.length)),5]},
   {id:'s_day5',secret:1,name:'鉄馬の一日',hint:'一日でたっぷり走ると…',desc:'1日で5か所のスタンプ',prog:c=>[dayMax(c,d=>new Set(d.map(x=>x.s.id)).size),5]},
   {id:'s_pref3',secret:1,name:'県境ハンター',hint:'一日でいくつも県境を越えると…',desc:'1日で3つの都県のスタンプ',prog:c=>[dayMax(c,d=>new Set(d.map(x=>x.s.p)).size),3]},
@@ -769,26 +668,33 @@ async function dput(name,blob,id){if(id)return (await dfetch(`${DUP}/${id}?uploa
 const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
 const META=['key','id','ts','u','memo','dist','lat','lon','manual','ph'];
 const meta=v=>Object.fromEntries(META.filter(k=>v[k]!==undefined).map(k=>[k,v[k]]));
+const rmeta=v=>{const o={...v};delete o.photos;return o};
 function syncSoon(){if(!sy.on)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(false),1500)}
+// 1種類（スタンプ／ライド）ぶんの合体。L=この端末の記録（key→記録）、R=ドライブの記録（key→メタ情報）
+async function mergeKind(L,R,del,byName,put,rm,toMeta,ok,cnt,need){const out={};
+  for(const k of new Set([...L.keys(),...Object.keys(R)])){const l=L.get(k),r=R[k],lu=l?(l.u||l.ts||0):0,ru=r?(r.u||r.ts||0):0;
+    if(del[k]&&del[k]>=Math.max(lu,ru)){if(l){await rm(l,true);cnt.gone++}continue}
+    if(l&&(!r||lu>=ru)){out[k]=toMeta(l);if(!r||lu>ru)cnt.up++;l.ph.forEach((h,i)=>need.push([h,l.photos[i]]));continue}
+    if(!ok(r))continue;
+    const photos=[],ph=[];for(const h of r.ph||[]){const f=byName.get('ph-'+h+'.jpg');if(!f)continue;photos.push(await (await dfetch(`${DAPI}/${f.id}?alt=media`)).blob());ph.push(h)}
+    await put({...r,photos,ph},true);out[k]={...r};cnt.down++}
+  return out}
+async function withHash(list,put){const m=new Map();for(const v of list){let w=v;if(!v.ph||v.ph.length!==v.photos.length)w=await put({...v,ph:await Promise.all(v.photos.map(sha))},true);m.set(w.key,w)}return m}
 async function syncNow(interactive){if(!sy.on&&!interactive)return;if(syncing){syncAgain=true;return}syncing=true;syUI('同期しています…');
   try{await getToken(interactive);
     const files=await dlist(),byName=new Map(files.map(f=>[f.name,f]));
-    const idx=byName.get('stamps.json');let R={v:1,stamps:{},del:{}};if(idx)R=await (await dfetch(`${DAPI}/${idx.id}?alt=media`)).json();R.stamps=R.stamps||{};R.del=R.del||{};
-    const local=new Map();for(const a of [...stamps.values()])for(const v of [...a]){let w=v;if(!v.ph||v.ph.length!==v.photos.length){w=await putStamp({...v,ph:await Promise.all(v.photos.map(sha))},true)}local.set(w.key,w)}
+    const idx=byName.get('stamps.json');let R={v:1,stamps:{},rides:{},del:{}};if(idx)R=await (await dfetch(`${DAPI}/${idx.id}?alt=media`)).json();R.stamps=R.stamps||{};R.rides=R.rides||{};R.del=R.del||{};
     const del={...R.del};for(const[k,t]of Object.entries(sy.del))del[k]=Math.max(del[k]||0,t);
-    const out={},need=[];let down=0,up=0,gone=0;
-    for(const k of new Set([...local.keys(),...Object.keys(R.stamps)])){const L=local.get(k),r=R.stamps[k],lu=L?(L.u||L.ts):0,ru=r?(r.u||r.ts):0;
-      if(del[k]&&del[k]>=Math.max(lu,ru)){if(L){await delStamp(L,true);gone++}continue}
-      if(L&&(!r||lu>=ru)){out[k]=meta(L);if(!r||lu>ru)up++;L.ph.forEach((h,i)=>need.push([h,L.photos[i]]));continue}
-      if(!byId[r.id])continue;
-      const photos=[],ph=[];for(const h of r.ph||[]){const f=byName.get('ph-'+h+'.jpg');if(!f)continue;photos.push(await (await dfetch(`${DAPI}/${f.id}?alt=media`)).blob());ph.push(h)}
-      await putStamp({...r,photos,ph},true);out[k]={...r};down++}
+    const cnt={up:0,down:0,gone:0},need=[];
+    const Ls=await withHash([...stamps.values()].flat(),putStamp),Lr=await withHash([...rides.values()],putRide);
+    const outS=await mergeKind(Ls,R.stamps,del,byName,putStamp,delStamp,meta,r=>!!byId[r.id],cnt,need);
+    const outR=await mergeKind(Lr,R.rides,del,byName,putRide,delRide,rmeta,()=>true,cnt,need);
     for(const[h,b]of need){const n='ph-'+h+'.jpg';if(!byName.has(n)){const f=await dput(n,b);byName.set(n,f)}}
-    const changed=up||gone||!idx||Object.keys(del).length!==Object.keys(R.del).length||Object.keys(out).length!==Object.keys(R.stamps).length;
-    if(changed)await dput('stamps.json',new Blob([JSON.stringify({v:1,app:'touring-goshuin',stamps:out,del})],{type:'application/json'}),idx&&idx.id);
+    const n=o=>Object.keys(o).length,changed=cnt.up||cnt.gone||!idx||n(del)!==n(R.del)||n(outS)!==n(R.stamps)||n(outR)!==n(R.rides);
+    if(changed)await dput('stamps.json',new Blob([JSON.stringify({v:1,app:'touring-goshuin',stamps:outS,rides:outR,del})],{type:'application/json'}),idx&&idx.id);
     sy.del=del;sy.last=Date.now();sySave();
-    if(down||gone){achRefresh(false);drawMarkers();renderBook();renderStat()}
-    syUI(down||gone?`同期しました（ほかの端末から${down}件${gone?`・消した回${gone}件`:''}）`:'同期しました',true);
+    if(cnt.down||cnt.gone){achRefresh(false);drawMarkers();renderBook();renderStat();window.RIDE&&RIDE.refresh()}
+    syUI(cnt.down||cnt.gone?`同期しました（ほかの端末から${cnt.down}件${cnt.gone?`・消した記録${cnt.gone}件`:''}）`:'同期しました',true);
   }catch(e){syUI(e.message==='need-login'?'ログインの期限が切れました（1時間ごと）。「同期する」を押すと続きを同期します':e.message,false,e.message==='need-login')}
   finally{syncing=false;if(syncAgain){syncAgain=false;syncSoon()}}}
 function syUI(msg,ok,needLogin){const m=$('#syMsg');if(msg!=null)m.textContent=msg;
@@ -803,14 +709,17 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sy.on&&to
 /* ---- バックアップ ---- */
 const b2d=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 // 書き出しは ver:2（stamps：1回1件、photos は dataURL の配列）。読み込みは旧形式（ver:1 の visits、photo 1枚）にも対応。同じ回（id と時刻が同じ）は上書き
-$('#exp').addEventListener('click',async()=>{const arr=[];for(const a of stamps.values())for(const v of a)arr.push({...v,photos:await Promise.all(v.photos.map(b2d))});
-  const blob=new Blob([JSON.stringify({app:'touring-goshuin',ver:2,stamps:arr})],{type:'application/json'});
+$('#exp').addEventListener('click',async()=>{const arr=[],ra=[];for(const a of stamps.values())for(const v of a)arr.push({...v,photos:await Promise.all(v.photos.map(b2d))});
+  for(const v of rides.values())ra.push({...v,photos:await Promise.all(v.photos.map(b2d))});
+  const blob=new Blob([JSON.stringify({app:'touring-goshuin',ver:2,stamps:arr,rides:ra})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`goshuin-${fmtDate(Date.now()).replace(/\./g,'')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
 $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());let n=0;
   const toBlob=async d=>typeof d==='string'&&d.startsWith('data:')?await (await fetch(d)).blob():null;
   for(const v of [...(j.stamps||[]),...(j.visits||[])]){if(!byId[v.id]||typeof v.ts!=='number')continue;
     const photos=(await Promise.all((Array.isArray(v.photos)?v.photos:(v.photo?[v.photo]:[])).map(toBlob))).filter(Boolean);
     await putStamp({...v,photo:undefined,photos,memo:String(v.memo||'')});n++}
+  for(const v of j.rides||[]){if(typeof v.key!=='string'||!Array.isArray(v.stops))continue;const photos=(await Promise.all((v.photos||[]).map(toBlob))).filter(Boolean);await putRide({...v,photos,ph:undefined});n++}
+  window.RIDE&&RIDE.refresh();
   achRefresh(false);drawMarkers();renderBook();renderStat();syncSoon();toast(`${n}件の記録を読み込みました`)}catch(err){toast('読み込めませんでした')}e.target.value=''});
 
 /* ---- 検索 ---- */
@@ -839,18 +748,16 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sbox,.sres'))
 
 /* ---- タブ ---- */
 function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
-  $('#filters').style.display=v==='map'?'':'none';$('.sbox').style.display=v==='route'?'none':'';closeSheet();if(v==='map'){baseSync(map,BASE);setTimeout(()=>map.invalidateSize(),0)}
-  if(window.ROUTE){v==='route'?ROUTE.show():ROUTE.hide()}}
+  $('#filters').style.display=v==='map'?'':'none';closeSheet();if(v==='map'){baseSync(map,BASE);setTimeout(()=>map.invalidateSize(),0)}}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 
-/* ルート設計（js/route.js）と共有する */
-window.G={SPOTS,byId,CAT,visits,stamps,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,compactAttr,makeBases,baseGet,baseSet,baseSync,getPos,norm,go,closeSheet,PREFS,live};
-openDB().then(loadAll).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{achRefresh(false);drawMarkers();renderBook();renderStat();window.ROUTE&&ROUTE.refresh();syUI('');if(sy.on&&tokOK())syncNow(false)});
+/* ライド記録（js/ride.js）と共有する */
+window.G={rides,putRide,delRide,resize,objURL,freeURLs,lightbox,fmtD,fmtDate,dist,syncSoon,achRefresh,renderStat,SPOTS,byId,CAT,visits,stamps,esc,toast,openSpot,getWx,WX,gTraffic,showTraffic,radarLayer,compactAttr,makeBases,baseGet,baseSet,baseSync,getPos,norm,go,closeSheet,PREFS,live};
+openDB().then(loadAll).then(loadRides).catch(()=>toast('記録の保存領域を開けませんでした')).finally(()=>{achRefresh(false);drawMarkers();renderBook();renderStat();window.RIDE&&RIDE.refresh();syUI('');if(sy.on&&tokOK())syncNow(false)});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 }
 </script>
 <script src="js/sights.js"></script>
-<script src="js/shutoko.js"></script>
-<script src="js/route.js"></script>
+<script src="js/ride.js"></script>
 </body>
 </html>

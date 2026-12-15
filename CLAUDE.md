@@ -20,9 +20,8 @@
 - `tools/build_data.py` — raw/・damcards.json・ranches.json から data/spots.json を生成（対象都県はファイル内の `P`）
 - `tools/geocode_ranches.py` — 牧場リストを住所から座標化（地理院API＋Nominatim）
 - `tools/build_html.py` — template + spots.json → index.html
-- `js/route.js` — 「旅程」タブのルート設計（旧リポジトリ tokyo-touring-route を統合）。ビルド不要でそのまま配信。本体が公開する `window.G`（SPOTS・visits・openSpot・getWx など）を使い、`window.ROUTE` を本体に返す
-- `js/sights.js` — ルート候補用の都内の名所・温泉など（道の駅八王子滝山・小河内ダムはスタンプ側のデータを使い、旧id は `SIGHT_ALIAS` で読み替え）。出発地 `STARTS` もここ
-- `js/shutoko.js` — 首都高の出入口・JCT（OpenStreetMap）
+- `js/ride.js` — 「ライド」タブ。一日のライドを、出発地と立ち寄った場所（その日のスタンプから自動で入る）から道路上の推定距離・時間（Valhalla、FOSSGIS公開サーバー、motorcycle。1回10地点までなので9区間ずつ分けて問い合わせ）を出し、写真・メモと一緒に残す。ビルド不要でそのまま配信。本体の `window.G`（rides・putRide・stamps など）を使う。出発地は前回の設定（localStorage `goshuin-ride-start`、なければ旧旅程タブの `goshuin-route` の出発地）を初期値に。2026年12月に旧「旅程」タブ（ルート設計・首都高・TomTom渋滞）は使わないとのことで削除した
+- `js/sights.js` — 都内の名所・温泉など（SIGHTS、旧 tokyo-touring-route から移植。座標は概略）。地図タブの「スポット」「温泉」ボタンで重ねて表示（はじめは非表示、選択は localStorage `goshuin-extra`）。スタンプの対象ではない。ライド記録の出発地候補 `STARTS` もここ
 
 ## 更新手順
 
@@ -43,11 +42,10 @@ python3 tools/build_html.py
 - 獲得判定: GPSで現在地とスポットの距離を計算し、判定半径（一律2km＝template の `JUDGE_MIN`。spots.json の r＝道の駅400m／ダム800m／牧場1500m のほうが大きければ r）＋GPS誤差（最大300m）以内なら獲得。スマホのGPS誤差が900mほど出たため2kmに広げた。範囲外でも「手動で記録」可能、その印には「記」が付く
 - 現在地（`getPos`）: アプリを開いている間は watchPosition でGPSを温め、新しく精度のよい位置があれば即使う。なければ最大20秒測って一番精度のよい位置、GPSがつかめなければ精度を落とした測位（基地局・Wi-Fi）を使う。Googleマップの現在地はブラウザからは読めない
 - スタンプカード形式: 1スポットに何回でもスタンプを押せる（10マスずつのカード）。1回ごとに日時・距離・メモ・写真（複数枚、あとから足せる）を記録し、回ごとに消せる。達成率・地図の「獲得済み」は1回以上押したスポット数
-- 実績: template の `ACH`。スタンプの記録から毎回計算し、localStorage `goshuin-ach` にお知らせ済み（seen）と称号（title）だけ保存。都県で10か所（10未満の都県は全部）→ その都県のスタンプが金縁、九都県踏破 → ヘッダーの印が金色。secret は解除までヒントだけ表示。新しく解除するとスタンプ保存後にお知らせ（初回起動時に満たしているものは黙ってお知らせ済みにする）
-- 記録は端末のIndexedDB（DB名 `goshuin` v2、ストア `stamps`：key=`スポットid:時刻`、id にインデックス、photos は Blob の配列、u=更新時刻、ph=写真のハッシュ）に保存。サーバーには送らない（同期をオンにしたときだけ本人のGoogleドライブへ）。v1 の `visits` ストア（1スポット1件・photo 1枚）は開いたときに stamps へ写し、念のため残している。本体では `stamps`（id→配列）と `visits`（id→最初の回）を持ち、route.js は `G.visits` を使う。達成タブからJSONで書き出し（ver:2、stamps）/読み込み（ver:1 の visits にも対応）
-- 同期（任意）: 本人のGoogleドライブのアプリ専用フォルダ（appDataFolder、スコープ drive.appdata のみ）。Google Cloud プロジェクト touring-stamp-card の OAuth クライアントID（ウェブ、生成元 https://dualshock32146-maker.github.io、template の `GCID`。シークレットは使わない）で Google Identity Services のトークン（1時間）を取る。ドライブには stamps.json（回ごとのメタ情報と消した回 del）と写真 ph-<SHA-256先頭32桁>.jpg。回ごとに u の新しいほうを採用、del の時刻が u 以降なら消す。端末側の状態は localStorage `goshuin-sync`。トークンが切れるとヘッダーに「同期する」ボタン（ポップアップはタップからでないと開けないため自動ではログインし直さない）。保存ルート・称号は同期しない
+- 実績: template の `ACH`。スタンプの記録から毎回計算し、localStorage `goshuin-ach` にお知らせ済み（seen）と称号（title）だけ保存。都県で10か所（10未満の都県は全部）→ その都県のスタンプが金縁、九都県踏破 → ヘッダーの印が金色。ライド記録の合計距離の実績もある。secret は解除までヒントだけ表示。新しく解除するとスタンプ保存後にお知らせ（初回起動時に満たしているものは黙ってお知らせ済みにする）
+- 記録は端末のIndexedDB（DB名 `goshuin` v3、ストア `stamps`：key=`スポットid:時刻`、id にインデックス、photos は Blob の配列、u=更新時刻、ph=写真のハッシュ）に保存。サーバーには送らない（同期をオンにしたときだけ本人のGoogleドライブへ）。v1 の `visits` ストア（1スポット1件・photo 1枚）は開いたときに stamps へ写し、念のため残している。本体では `stamps`（id→配列）と `visits`（id→最初の回）を持ち、ride.js は `G.stamps` を使う。達成タブからJSONで書き出し（ver:2、stamps）/読み込み（ver:1 の visits にも対応）。ライド記録はストア `rides`（key=`r:作成時刻`、date・title・memo・start・back・hw・stops・km・sec・geo（経路の点、1500点まで）・photos・u・ph）
+- 同期（任意）: 本人のGoogleドライブのアプリ専用フォルダ（appDataFolder、スコープ drive.appdata のみ）。Google Cloud プロジェクト touring-stamp-card の OAuth クライアントID（ウェブ、生成元 https://dualshock32146-maker.github.io、template の `GCID`。シークレットは使わない）で Google Identity Services のトークン（1時間）を取る。ドライブには stamps.json（スタンプ stamps とライド rides のメタ情報、消した記録 del）と写真 ph-<SHA-256先頭32桁>.jpg。回ごとに u の新しいほうを採用、del の時刻が u 以降なら消す。端末側の状態は localStorage `goshuin-sync`。トークンが切れるとヘッダーに「同期する」ボタン（ポップアップはタップからでないと開けないため自動ではログインし直さない）。称号は同期しない
 - spotのidは道の駅=P35の行番号（m123）、ダム=W01の行番号（d530）またはダムカード番号（dk220）、牧場=ranches.jsonのid（f0）。データを作り直すとidがずれて既存の記録と対応しなくなるので、作り直すときはid対応に注意
 - 地図: 標準はOpenStreetMapタイル、切替で地理院（標準/淡色/航空写真）。Googleマップのタイルは規約上使わない
 - 利用者はスマホ中心。タップ領域は大きめに、文言は日本語
-- ルート設計: 経路はValhalla（FOSSGIS公開サーバー、motorcycle）。区間ごとに下道／高速を切替、首都高は出入口指定。信号の数はOverpass。各地点の到着時刻の天気はOpen-Meteo（地図タブと同じ getWx、7日先まで）。渋滞はTomTomキー（任意・端末保存 `goshuin-tomtom`）があれば所要時間に反映（旧API routing/1・traffic/map/4 は日本の渋滞データがないので、Orbis API の calculateRoute（travelMode=car）と traffic/tile/flow を使う）、なければ外部サイトへの導線。行程と保存ルートは localStorage `goshuin-route`（旧アプリの `ttr.v1` があれば初回に引き継ぐ）
-- 雨雲レーダー: 気象庁 jmatile。現在（ナウキャスト実況 N1 の最新のみ。過去は不要とのことで出さない）→1時間先（ナウキャスト予報 N2）→約15時間先（降水短時間予報 rasrf、immed→none の順）を時刻スライダー・再生で追う。`radarLayer()` を地図タブと旅程タブで共用
+- 雨雲レーダー: 気象庁 jmatile。現在（ナウキャスト実況 N1 の最新のみ。過去は不要とのことで出さない）→1時間先（ナウキャスト予報 N2）→約15時間先（降水短時間予報 rasrf、immed→none の順）を時刻スライダー・再生で追う。`radarLayer()` は地図タブで使う
