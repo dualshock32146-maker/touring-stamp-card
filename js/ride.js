@@ -125,6 +125,13 @@ function edit(orig, date) {
   <div class="row"><button class="btn ghost" id="reFromStamps">この日のスタンプから入れ直す</button><button class="btn ghost" id="reHere">現在地を足す</button></div>
   <label class="rf2">場所を検索して足す<input type="search" id="reQ" placeholder="道の駅・お店・温泉などの名前や住所" autocomplete="off" enterkeyhint="search"></label>
   <div class="rres" id="reRes"></div>
+  <details class="radd" id="reAdd"><summary>見つからないときは、名前と住所で足す</summary>
+    <label class="rf2">名前<input type="text" id="reNm" maxlength="40" placeholder="例：さやの湯処"></label>
+    <label class="rf2">住所<input type="text" id="reAd" placeholder="例：東京都板橋区前野町3-41-1" autocomplete="off" enterkeyhint="search"></label>
+    <div class="row"><button class="btn ghost" id="reAdGo">この住所で足す</button></div>
+    <div class="rres" id="reAdRes"></div>
+    <p class="meta">住所はGoogleマップなどからコピーして貼り付けられます（〒や「日本、」は付いたままで大丈夫）。</p>
+  </details>
   <p class="meta">地図をタップしても場所を足せます。立ち寄り地の名前はタップで書き換えられます。</p>
   <div class="rmapbox" id="reMap"></div>
   <div class="msg" id="reMsg"></div>
@@ -185,13 +192,32 @@ function edit(orig, date) {
       const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=jp&accept-language=ja&viewbox=' + vb + '&q=' + encodeURIComponent(v);
       const j = await (await fetch(u)).json(); if (tok !== netTok) return;
       found = j.map(x => { const nm = x.name || String(x.display_name).split(',')[0]; return { name: nm, sub: shortAddr(x.address) || '', it: { name: nm, lat: +x.lat, lng: +x.lon } }; });
-      res.innerHTML = found.length ? resHTML(found) + '<span class="meta">出てこないお店は、地図をタップして足してから名前を書き換えてください。</span>'
-        : '<span class="meta">見つかりませんでした。「店名 市町村名」のように地名を足すか、地図をタップして足してから名前を書き換えてください。</span>';
+      res.innerHTML = found.length ? resHTML(found) + '<span class="meta">目当てのお店が出てこないときは、下の「名前と住所で足す」を使ってください。</span>'
+        : '<span class="meta">見つかりませんでした。下に名前を入れたので、住所を入れて足してください。</span>';
+      if (!found.length) { $('reNm').value = v; $('reAdd').open = true; $('reAd').focus(); }
     } catch (e) { if (tok === netTok) res.innerHTML = '<span class="meta">検索できませんでした（通信を確認してください）。地図のタップでも足せます。</span>'; }
   }
   q.oninput = () => { netTok++; local(); };
   q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); netSearch(); } };
   res.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.net) { netSearch(); return; } const x = found[+b.dataset.i]; if (x) pick({ ...x.it }); };
+  // 名前＋住所で足す（住所は国土地理院の住所検索で座標にする）
+  let adFound = [];
+  const cleanAd = v => v.normalize('NFKC').replace(/^\s*日本[、,]?\s*/, '').replace(/〒?\s*\d{3}-?\d{4}\s*/, '').trim();
+  const addAt = x => { const nm = $('reNm').value.trim() || x.title; r.stops.push({ name: nm, lat: x.lat, lng: x.lng }); $('reNm').value = ''; $('reAd').value = ''; $('reAdRes').innerHTML = ''; adFound = []; $('reAdd').open = false; q.value = ''; res.innerHTML = ''; found = []; changed(true); G.toast(`「${nm}」を足しました`); };
+  async function adSearch() {
+    const v = cleanAd($('reAd').value), out = $('reAdRes'); if (!v) { G.toast('住所を入れてください'); return; }
+    out.innerHTML = '<span class="meta">探しています…</span>';
+    try {
+      const j = await (await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(v))).json();
+      adFound = j.slice(0, 6).map(f => ({ title: f.properties.title, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
+      if (adFound.length === 1) { addAt(adFound[0]); return; }
+      out.innerHTML = adFound.length ? '<span class="meta">どれですか？</span>' + adFound.map((x, i) => `<button data-a="${i}">${esc(x.title)}</button>`).join('')
+        : '<span class="meta">住所が見つかりませんでした。都道府県や市町村から書くか、地図をタップして足してから名前を書き換えてください。</span>';
+    } catch (e) { out.innerHTML = '<span class="meta">検索できませんでした（通信を確認してください）。</span>'; }
+  }
+  $('reAdGo').onclick = adSearch;
+  $('reAd').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); adSearch(); } };
+  $('reAdRes').onclick = e => { const b = e.target.closest('button'); if (b && adFound[+b.dataset.a]) addAt(adFound[+b.dataset.a]); };
   // 地図のタップで足した地点・現在地は、近くの施設名か住所を名前に入れる（あとから名前をタップして書き換えられる）
   async function nameAt(st) {
     try { const u = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ja&lat=${st.lat}&lon=${st.lng}`;
