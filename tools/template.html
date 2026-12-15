@@ -124,6 +124,8 @@ h1 .seal.gold{border-color:#c9a227;color:#c9a227;background:color-mix(in srgb,#c
 .rstops li button{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer;font-size:15px}
 .rf2{display:block;margin-top:10px;font-size:13px;color:var(--sub)}.rf2 input,.rf2 select{display:block;width:100%;margin-top:4px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);font-size:16px;color:var(--ink)}
 .rchk2{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.rchk2 input{width:20px;height:20px}
+.rstops .rn{cursor:text;border-bottom:1px dashed var(--line)}.rstops input.rname{width:100%;min-height:36px;font-size:15px;padding:4px 8px;border:1px solid var(--acc);border-radius:6px}
+.rres button.rnet{color:var(--acc);font-weight:600}
 .rres{margin-top:4px;display:flex;flex-direction:column;gap:4px}.rres button{text-align:left;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:6px 10px;font-size:14px;cursor:pointer}
 .exm{width:24px;height:24px;border-radius:6px;background:var(--c);color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 12px "Noto Sans JP",sans-serif;box-shadow:0 1px 4px #0005}
 .page{position:relative}.times{position:absolute;top:6px;right:8px;font:700 11px "Noto Sans JP";font-style:normal;color:#fff;background:var(--acc);border-radius:999px;padding:1px 7px}
@@ -225,7 +227,7 @@ h1 .seal.gold{border-color:#c9a227;color:#c9a227;background:color-mix(in srgb,#c
       <h3 style="font-size:16px;margin-top:18px">記録のバックアップ</h3>
       <p class="lead">記録はこの端末のブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください（写真も含みます）。</p>
       <div class="row"><button class="btn" id="exp">書き出す</button><label class="btn ghost">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div>
-      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します。<br>ライド記録の距離：Valhalla（FOSSGIS、OpenStreetMapの道路データ）。都内のスポット・温泉の座標は概略です。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）に、国交省「道の駅」一覧（2026年12月時点）で新しい駅・改名を反映。ダムは国交省「ダムカード配布場所一覧」に載る見学可能なもの（配布場所は2026年10月時点）。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
+      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します。<br>ライド記録の距離：Valhalla（FOSSGIS、OpenStreetMapの道路データ）／お店・施設の検索：Nominatim（OpenStreetMap）。都内のスポット・温泉の座標は概略です。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）に、国交省「道の駅」一覧（2026年12月時点）で新しい駅・改名を反映。ダムは国交省「ダムカード配布場所一覧」に載る見学可能なもの（配布場所は2026年10月時点）。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
     </div>
   </div></section>
 </main>

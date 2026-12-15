@@ -123,9 +123,9 @@ function edit(orig, date) {
   <label class="f">立ち寄った場所（順番どおり）</label>
   <ul class="rstops" id="reStops"></ul>
   <div class="row"><button class="btn ghost" id="reFromStamps">この日のスタンプから入れ直す</button><button class="btn ghost" id="reHere">現在地を足す</button></div>
-  <label class="rf2">場所を検索して足す<input type="search" id="reQ" placeholder="道の駅・ダム・牧場の名前や市町村" autocomplete="off"></label>
+  <label class="rf2">場所を検索して足す<input type="search" id="reQ" placeholder="道の駅・お店・温泉などの名前や住所" autocomplete="off" enterkeyhint="search"></label>
   <div class="rres" id="reRes"></div>
-  <p class="meta">地図をタップしても場所を足せます。</p>
+  <p class="meta">地図をタップしても場所を足せます。立ち寄り地の名前はタップで書き換えられます。</p>
   <div class="rmapbox" id="reMap"></div>
   <div class="msg" id="reMsg"></div>
   <label class="f">写真（何枚でも）</label><div class="pics" id="rePics"></div>
@@ -151,7 +151,7 @@ function edit(orig, date) {
   $('reDate').onchange = e => { r.date = e.target.value || r.date; if (!orig && !r.stops.length) { r.stops = stopsFromStamps(r.date); changed(true); } };
   // 立ち寄り地
   const drawStops = () => {
-    $('reStops').innerHTML = r.stops.length ? r.stops.map((s, i) => `<li><span class="n">${i + 1}</span><span style="flex:1;min-width:0">${esc(s.name)}${s.t ? ` <span class="t">${hm(s.t)}</span>` : ''}</span><button data-up="${i}" aria-label="上へ"${i ? '' : ' disabled'}>↑</button><button data-dn="${i}" aria-label="下へ"${i < r.stops.length - 1 ? '' : ' disabled'}>↓</button><button data-rm="${i}" aria-label="外す">×</button></li>`).join('')
+    $('reStops').innerHTML = r.stops.length ? r.stops.map((s, i) => `<li><span class="n">${i + 1}</span><span style="flex:1;min-width:0"><span class="rn" data-ed="${i}" role="button" title="タップで名前を書き換え">${esc(s.name)}</span>${s.t ? ` <span class="t">${hm(s.t)}</span>` : ''}</span><button data-up="${i}" aria-label="上へ"${i ? '' : ' disabled'}>↑</button><button data-dn="${i}" aria-label="下へ"${i < r.stops.length - 1 ? '' : ' disabled'}>↓</button><button data-rm="${i}" aria-label="外す">×</button></li>`).join('')
       : '<li style="color:var(--sub)">まだありません。この日のスタンプから入れるか、検索・地図のタップで足してください。</li>';
   };
   $('reStops').onclick = e => { const b = e.target.closest('button'); if (!b) return; const a = r.stops;
@@ -161,11 +161,51 @@ function edit(orig, date) {
     changed(); };
   $('reFromStamps').onclick = () => { const s = stopsFromStamps(r.date); if (!s.length) { G.toast('この日のスタンプがありません'); return; } r.stops = s; changed(true); };
   $('reHere').onclick = async () => { try { const c = await G.getPos(); r.stops.push({ name: '現在地 ' + hm(Date.now()), lat: c.latitude, lng: c.longitude, t: Date.now() }); changed(); } catch (e) { G.toast(e.message); } };
+  // 検索：入力中はアプリ内（道の駅・ダム・牧場と地図の「スポット」「温泉」）から、
+  // 「ネットで探す」（または改行）で OpenStreetMap の Nominatim からお店・温泉などの施設名や住所を探す
   const q = $('reQ'), res = $('reRes');
-  q.oninput = () => { const k = G.norm(q.value.trim()); if (!k) { res.innerHTML = ''; return; }
-    const hit = G.SPOTS.filter(s => G.live(s) && (G.norm(s.n + s.t + s.p).includes(k) || (s.y && G.norm(s.y).includes(k)))).slice(0, 8);
-    res.innerHTML = hit.map(s => `<button data-id="${s.id}">${esc(s.n)}<span class="meta"> · ${esc(s.p)} ${esc(s.t)}</span></button>`).join('') || '<span class="meta">見つかりません</span>'; };
-  res.onclick = e => { const b = e.target.closest('button'); if (!b) return; const s = G.byId[b.dataset.id]; r.stops.push({ name: s.n, lat: s.la, lng: s.lo, id: s.id }); q.value = ''; res.innerHTML = ''; changed(true); };
+  let found = [], netTok = 0;
+  const pick = it => { r.stops.push(it); q.value = ''; res.innerHTML = ''; found = []; changed(true); };
+  const resHTML = (list, tail) => list.map((x, i) => `<button data-i="${i}">${esc(x.name)}<span class="meta"> · ${esc(x.sub)}</span></button>`).join('') + (tail || '');
+  const netBtn = v => `<button class="rnet" data-net="1">🔍「${esc(v)}」をお店・施設・住所から探す</button>`;
+  const local = () => { const v = q.value.trim(), k = G.norm(v); if (!k) { found = []; res.innerHTML = ''; return; }
+    const a = G.SPOTS.filter(s => G.live(s) && (G.norm(s.n + s.t + s.p).includes(k) || (s.y && G.norm(s.y).includes(k)))).slice(0, 6)
+      .map(s => ({ name: s.n, sub: s.p + ' ' + s.t, it: { name: s.n, lat: s.la, lng: s.lo, id: s.id } }));
+    const b = (window.SIGHTS || []).filter(x => G.norm(x.name).includes(k)).slice(0, 4)
+      .map(x => ({ name: x.name, sub: '地図のスポット', it: { name: x.name, lat: x.lat, lng: x.lng } }));
+    found = a.concat(b); res.innerHTML = resHTML(found, netBtn(v)); };
+  const shortAddr = a => { a = a || {}; return [a.province || a.state, a.city || a.town || a.village || a.county, a.suburb || a.quarter || a.neighbourhood].filter(Boolean).join(' '); };
+  async function netSearch() {
+    const v = q.value.trim(); if (!v) return; const tok = ++netTok;
+    res.innerHTML = '<span class="meta">探しています…</span>';
+    // 今のライドの地点のまわりを優先（範囲外も出す）。なければ関東周辺
+    const pts = points(r); let vb = '137.5,37.3,141.2,34.4';
+    if (pts.length) { const la = pts.map(p => p[0]), lo = pts.map(p => p[1]); vb = [Math.min(...lo) - .4, Math.max(...la) + .4, Math.max(...lo) + .4, Math.min(...la) - .4].map(n => n.toFixed(3)).join(','); }
+    try {
+      const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=jp&accept-language=ja&viewbox=' + vb + '&q=' + encodeURIComponent(v);
+      const j = await (await fetch(u)).json(); if (tok !== netTok) return;
+      found = j.map(x => { const nm = x.name || String(x.display_name).split(',')[0]; return { name: nm, sub: shortAddr(x.address) || '', it: { name: nm, lat: +x.lat, lng: +x.lon } }; });
+      res.innerHTML = found.length ? resHTML(found) + '<span class="meta">出てこないお店は、地図をタップして足してから名前を書き換えてください。</span>'
+        : '<span class="meta">見つかりませんでした。「店名 市町村名」のように地名を足すか、地図をタップして足してから名前を書き換えてください。</span>';
+    } catch (e) { if (tok === netTok) res.innerHTML = '<span class="meta">検索できませんでした（通信を確認してください）。地図のタップでも足せます。</span>'; }
+  }
+  q.oninput = () => { netTok++; local(); };
+  q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); netSearch(); } };
+  res.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.net) { netSearch(); return; } const x = found[+b.dataset.i]; if (x) pick({ ...x.it }); };
+  // 地図のタップで足した地点・現在地は、近くの施設名か住所を名前に入れる（あとから名前をタップして書き換えられる）
+  async function nameAt(st) {
+    try { const u = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ja&lat=${st.lat}&lon=${st.lng}`;
+      const j = await (await fetch(u)).json(); const a = j.address || {};
+      const nm = j.name || [a.city || a.town || a.village, a.suburb || a.quarter || a.neighbourhood || a.hamlet].filter(Boolean).join(' ');
+      if (nm && r.stops.includes(st) && st.auto) { st.name = nm; delete st.auto; drawStops(); }
+    } catch (e) { }
+  }
+  // 立ち寄り地の名前を書き換える
+  $('reStops').addEventListener('click', e => { const sp = e.target.closest('[data-ed]'); if (!sp) return; const i = +sp.dataset.ed, st = r.stops[i];
+    const inp = document.createElement('input'); inp.type = 'text'; inp.value = st.name; inp.maxLength = 40; inp.className = 'rname';
+    sp.replaceWith(inp); inp.focus(); inp.select();
+    const done = () => { const v = inp.value.trim(); if (v) { st.name = v; delete st.auto; } drawStops(); };
+    inp.onblur = done; inp.onkeydown = k => { if (k.key === 'Enter') { k.preventDefault(); inp.blur(); } }; });
   // 写真
   const drawPics = () => { $('rePics').innerHTML = photos.map((p, k) => `<span class="pic"><img src="${url(p)}" alt="写真${k + 1}"><button data-k="${k}" aria-label="この写真を外す">×</button></span>`).join(''); };
   $('rePics').onclick = e => { const b = e.target.closest('button'); if (b) { photos.splice(+b.dataset.k, 1); drawPics(); return; } const im = e.target.closest('img'); if (im) G.lightbox(im.src); };
@@ -187,7 +227,7 @@ function edit(orig, date) {
   $('reCancel').onclick = () => { closeOv(); if (orig) view(G.rides.get(orig.key)); };
   $('reSave').onclick = async () => {
     if (dirty && points(r).length > 1) { clearTimeout(calcT); await calc(); }
-    r.title = $('reTitle').value.trim() || defTitle(r); r.memo = $('reMemo').value.trim();
+    r.stops = r.stops.map(({ auto, ...x }) => x); r.title = $('reTitle').value.trim() || defTitle(r); r.memo = $('reMemo').value.trim();
     if (r.start) try { localStorage.setItem(SKEY, JSON.stringify(r.start)); } catch (e) { }
     try { const v = await G.putRide({ ...r, photos, ph: undefined }); G.syncSoon(); G.achRefresh(true); G.renderStat(); renderList(); closeOv(); view(v); G.toast('ライドを保存しました'); }
     catch (e) { G.toast('保存できませんでした（写真が多すぎると保存できないことがあります）'); }
@@ -196,7 +236,7 @@ function edit(orig, date) {
     $('dlgNo').onclick = () => $('dlg').classList.remove('on');
     $('dlgYes').onclick = async () => { $('dlg').classList.remove('on'); await G.delRide(orig); G.syncSoon(); G.renderStat(); renderList(); closeOv(); G.toast('ライド記録を消しました'); }; };
   drawStops(); drawPics();
-  mapIn($('reMap'), r, ll => { r.stops.push({ name: '地図で選んだ地点', lat: ll.lat, lng: ll.lng }); changed(); });
+  mapIn($('reMap'), r, ll => { const st = { name: '地図で選んだ地点', lat: ll.lat, lng: ll.lng, auto: 1 }; r.stops.push(st); changed(); nameAt(st); });
   if (dirty) { clearTimeout(calcT); calcT = setTimeout(calc, 300); }
   else msg(`約${Math.round(r.km * 10) / 10}km · 走行 約${fmtT(r.sec)}`);
 }
