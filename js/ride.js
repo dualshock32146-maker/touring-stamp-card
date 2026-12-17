@@ -179,7 +179,7 @@ function edit(orig, date) {
     const a = G.SPOTS.filter(s => G.live(s) && (G.norm(s.n + s.t + s.p).includes(k) || (s.y && G.norm(s.y).includes(k)))).slice(0, 6)
       .map(s => ({ name: s.n, sub: s.p + ' ' + s.t, it: { name: s.n, lat: s.la, lng: s.lo, id: s.id } }));
     const b = (window.SIGHTS || []).filter(x => G.norm(x.name).includes(k)).slice(0, 4)
-      .map(x => ({ name: x.name, sub: '地図のスポット', it: { name: x.name, lat: x.lat, lng: x.lng } }));
+      .map(x => ({ name: x.name, sub: (x.pref || '') + '（地図のスポット）', it: { name: x.name, lat: x.lat, lng: x.lng } }));
     found = a.concat(b); res.innerHTML = resHTML(found, netBtn(v)); };
   const shortAddr = a => { a = a || {}; return [a.province || a.state, a.city || a.town || a.village || a.county, a.suburb || a.quarter || a.neighbourhood].filter(Boolean).join(' '); };
   async function netSearch() {

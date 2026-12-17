@@ -228,7 +228,7 @@ h1 .seal.gold{border-color:#c9a227;color:#c9a227;background:color-mix(in srgb,#c
       <h3 style="font-size:16px;margin-top:18px">記録のバックアップ</h3>
       <p class="lead">記録はこの端末のブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください（写真も含みます）。</p>
       <div class="row"><button class="btn" id="exp">書き出す</button><label class="btn ghost">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div>
-      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します。<br>ライド記録の距離：Valhalla（FOSSGIS、OpenStreetMapの道路データ）／お店・施設の検索：Nominatim（OpenStreetMap）／住所の検索：国土地理院 住所検索。都内のスポット・温泉の座標は概略です。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）に、国交省「道の駅」一覧（2026年12月時点）で新しい駅・改名を反映。ダムは国交省「ダムカード配布場所一覧」に載る見学可能なもの（配布場所は2026年10月時点）。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
+      <p class="lead" style="margin-top:14px">天気予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（各国気象機関のモデルをもとにした予報）／雨雲レーダー：気象庁 高解像度降水ナウキャスト。渋滞情報は外部サイトを開いて確認します。<br>ライド記録の距離：Valhalla（FOSSGIS、OpenStreetMapの道路データ）／お店・施設の検索：Nominatim（OpenStreetMap）／住所の検索：国土地理院 住所検索。スポット・温泉の座標は概略です。<br>地図：地理院タイル／データ：道の駅は国土数値情報（2018年）に、国交省「道の駅」一覧（2026年12月時点）で新しい駅・改名を反映。ダムは国交省「ダムカード配布場所一覧」に載る見学可能なもの（配布場所は2026年10月時点）。牧場は営業を確認した観光牧場。新しい施設は未収録の場合があります。</p>
     </div>
   </div></section>
 </main>
@@ -436,27 +436,27 @@ $('#filters').addEventListener('click',e=>{const b=e.target.closest('button.chip
   else if(b.id==='onlyNew'){filt.onlyNew=!filt.onlyNew;b.setAttribute('aria-pressed',filt.onlyNew)}
   else if(b.dataset.ex){exOn[b.dataset.ex]=!exOn[b.dataset.ex];try{localStorage.setItem('goshuin-extra',JSON.stringify(exOn))}catch(e){}drawExtra();return}
   drawMarkers();renderBook()});
-/* 都内のスポット・温泉（js/sights.js の SIGHTS）。スタンプの対象ではなく、地図に重ねて見るだけ。
+/* 各都県のスポット・温泉（js/sights.js の SIGHTS。都県の絞り込みにも従う）。スタンプの対象ではなく、地図に重ねて見るだけ。
    はじめは出さず、上の「スポット」「温泉」ボタンで表示（選択は localStorage goshuin-extra に保存） */
 let exOn=(()=>{try{return JSON.parse(localStorage.getItem('goshuin-extra'))||{}}catch(e){return{}}})();
 const exLayer=L.layerGroup().addTo(map);
 const EXCH={bay:'海',view:'景',pass:'峠',onsen:'湯',rest:'P',food:'食'};
 function drawExtra(){exLayer.clearLayers();
   document.querySelectorAll('#filters [data-ex]').forEach(b=>b.setAttribute('aria-pressed',!!exOn[b.dataset.ex]));
-  for(const x of window.SIGHTS||[]){const k=x.cat==='onsen'?'onsen':'spot';if(!exOn[k])continue;const col=(window.SIGHT_CATS[x.cat]||['','#7a4fd6'])[1];
+  for(const x of window.SIGHTS||[]){const k=x.cat==='onsen'?'onsen':'spot';if(!exOn[k]||(filt.pref&&x.pref!==filt.pref))continue;const col=(window.SIGHT_CATS[x.cat]||['','#7a4fd6'])[1];
     L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:`<div class="exm" style="--c:${col}">${EXCH[x.cat]||'●'}</div>`,iconSize:[24,24],iconAnchor:[12,12]}),title:x.name})
       .bindTooltip(x.name,{direction:'top',offset:[0,-10]}).on('click',()=>openSight(x)).addTo(exLayer)}}
 function openSight(x){const id='sight:'+x.id;freeURLs();cur=id;highlight(null);const sc=window.SIGHT_CATS[x.cat]||['スポット','#7a4fd6'];
   const nav=`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=driving`;
   const far=mePos?`<span> · ここから約${fmtD(dist(mePos.latitude,mePos.longitude,x.lat,x.lng))}</span>`:'';
-  body.innerHTML=`<span class="cat" style="--c:${sc[1]}">${esc(sc[0])}</span><h2>${esc(x.name)}</h2><div class="meta">東京都${far}</div>
+  body.innerHTML=`<span class="cat" style="--c:${sc[1]}">${esc(sc[0])}</span><h2>${esc(x.name)}</h2><div class="meta">${esc(x.pref)}${far}</div>
   ${x.note?`<p style="margin:8px 0 0">${esc(x.note)}</p>`:''}${x.photo?`<div class="meta" style="margin-top:6px">写真：${esc(x.photo)}</div>`:''}
-  <p class="meta" style="margin-top:6px">${x.id==='tatsumi'?'首都高からのみ入れます。':''}座標は概略です。営業時間・駐輪の可否は出発前に確認してください（スタンプの対象外）。</p>
+  <p class="meta" style="margin-top:6px">${(window.HW_ONLY||{})[x.id]||''}座標は概略です。営業時間・駐輪の可否は出発前に確認してください（スタンプの対象外）。</p>
   <div class="row"><a class="btn pri" href="${nav}" target="_blank" rel="noopener">ナビで向かう</a><a class="btn ghost" href="https://www.google.com/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener">調べる</a></div>
   <div class="wx" id="wx"><h4>天気<span>読み込み中…</span></h4></div>`;
   sheet.classList.add('on');loadWx({id,la:x.lat,lo:x.lng})}
 window.addEventListener('load',drawExtra);
-$('#prefSel').addEventListener('change',e=>{filt.pref=e.target.value;drawMarkers();renderBook();
+$('#prefSel').addEventListener('change',e=>{filt.pref=e.target.value;drawMarkers();drawExtra();renderBook();
   const pts=SPOTS.filter(shown).map(s=>[s.la,s.lo]);if(pts.length)map.fitBounds(pts,{padding:[30,30]})});
 $('#locate').addEventListener('click',async()=>{toast('現在地を測っています…');try{let first=true;const c=await getPos(p=>{showMe(p,first);first=false});showMe(c,true);if(c.accuracy>300)toast(`現在地の誤差が大きめです（約${fmtD(c.accuracy)}）`)}catch(e){toast(e.message)}});
 map.on('click',()=>closeSheet());
