@@ -444,8 +444,8 @@ const EXCH={bay:'海',view:'景',pass:'峠',onsen:'湯',rest:'P',food:'食'};
 function drawExtra(){exLayer.clearLayers();
   document.querySelectorAll('#filters [data-ex]').forEach(b=>b.setAttribute('aria-pressed',!!exOn[b.dataset.ex]));
   for(const x of window.SIGHTS||[]){const k=x.cat==='onsen'?'onsen':'spot';if(!exOn[k]||(filt.pref&&x.pref!==filt.pref))continue;const col=(window.SIGHT_CATS[x.cat]||['','#7a4fd6'])[1];
-    L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:`<div class="exm" style="--c:${col}">${EXCH[x.cat]||'●'}</div>`,iconSize:[24,24],iconAnchor:[12,12]}),title:x.name})
-      .bindTooltip(x.name,{direction:'top',offset:[0,-10]}).on('click',()=>openSight(x)).addTo(exLayer)}}
+    L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:`<div class="exm" style="--c:${col}${/^【休館中】/.test(x.note)?';opacity:.45':''}">${EXCH[x.cat]||'●'}</div>`,iconSize:[24,24],iconAnchor:[12,12]}),title:x.name})
+      .bindTooltip(x.name+(/^【休館中】/.test(x.note)?'（休館中）':''),{direction:'top',offset:[0,-10]}).on('click',()=>openSight(x)).addTo(exLayer)}}
 function openSight(x){const id='sight:'+x.id;freeURLs();cur=id;highlight(null);const sc=window.SIGHT_CATS[x.cat]||['スポット','#7a4fd6'];
   const nav=`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=driving`;
   const far=mePos?`<span> · ここから約${fmtD(dist(mePos.latitude,mePos.longitude,x.lat,x.lng))}</span>`:'';

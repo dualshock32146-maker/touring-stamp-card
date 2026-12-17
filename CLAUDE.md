@@ -21,7 +21,7 @@
 - `tools/geocode_ranches.py` — 牧場リストを住所から座標化（地理院API＋Nominatim）
 - `tools/build_html.py` — template + spots.json → index.html
 - `js/ride.js` — 「ライド」タブ。一日のライドを、出発地と立ち寄った場所（その日のスタンプから自動で入る）から道路上の推定距離・時間（Valhalla、FOSSGIS公開サーバー、motorcycle。1回10地点までなので9区間ずつ分けて問い合わせ）を出し、写真・メモと一緒に残す。立ち寄り地はアプリ内の検索（spots＋SIGHTS）のほか、「ネットで探す」でOSMのNominatim（入力中には問い合わせず、ボタンか改行のときだけ）からお店・温泉・住所も足せる。見つからない店は「名前と住所で足す」（住所は地理院 AddressSearch で座標化、〒・「日本、」は除去）。地図タップの地点は Nominatim reverse で名前を入れ、名前はタップで書き換え可。ビルド不要でそのまま配信。本体の `window.G`（rides・putRide・stamps など）を使う。出発地は前回の設定（localStorage `goshuin-ride-start`、なければ旧旅程タブの `goshuin-route` の出発地）を初期値に。2026年12月に旧「旅程」タブ（ルート設計・首都高・TomTom渋滞）は使わないとのことで削除した
-- `js/sights.js` — 名所・峠・グルメ・温泉など（SIGHTS。都内は旧 tokyo-touring-route から移植、ほかの8県は2026年12月に追加し座標を Nominatim で照合。10番目の要素が都県で、省略時は東京都。座標は概略）。地図タブの「スポット」「温泉」ボタンで重ねて表示（はじめは非表示、選択は localStorage `goshuin-extra`。都県の絞り込みにも従う）。高速からしか入れない場所は `HW_ONLY` に注記。スタンプの対象ではない。ライド記録の出発地候補 `STARTS` もここ
+- `js/sights.js` — 名所・峠・グルメ・温泉など（SIGHTS。都内は旧 tokyo-touring-route から移植、ほかの8県は2026年12月に追加し座標を Nominatim で照合。10番目の要素が都県で、省略時は東京都。座標は概略）。地図タブの「スポット」「温泉」ボタンで重ねて表示（はじめは非表示、選択は localStorage `goshuin-extra`。都県の絞り込みにも従う）。高速からしか入れない場所は `HW_ONLY` に注記。2026年12月に営業状況を確認し、休業中で再開未定のおがわ温泉 花和楽の湯を外した（一時休館は note に【休館中】と書く）。スタンプの対象ではない。ライド記録の出発地候補 `STARTS` もここ
 
 ## 更新手順
 
