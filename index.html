@@ -86,6 +86,7 @@ nav button[aria-current=true]{color:var(--acc)}
 .btn:disabled{opacity:.5}
 .msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 9%,transparent);font-size:14px}
 .msg:empty{display:none}
+input.when{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);box-sizing:border-box}
 label.f{display:block;margin-top:12px;font-size:13px;color:var(--sub)}
 textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px}
 .photo{margin-top:6px;display:flex;gap:10px;align-items:center}
@@ -331,7 +332,7 @@ function stamp(s,v,no){
   <text fill="${col}" stroke="none" font-family="Zen Old Mincho,serif" font-weight="900" font-size="15" letter-spacing="3"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(CAT[s.c].n)}・${esc(s.p.replace(/[都県]$/,''))}</textPath></text>
   ${lines.map((t,i)=>`<text x="100" y="${ty[i]}" fill="${col}" stroke="none" text-anchor="middle" font-family="Zen Old Mincho,serif" font-weight="900" font-size="${fs}">${esc(t)}</text>`).join('')}
   <line x1="56" y1="140" x2="144" y2="140" stroke-width="1.2"/>
-  <text x="100" y="${no?156:160}" fill="${col}" stroke="none" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="13">${esc(date)}${v&&v.manual?' 記':''}</text>${no?`<text x="100" y="173" fill="${col}" stroke="none" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="12">第${no}回</text>`:''}
+  <text x="100" y="${no?156:160}" fill="${col}" stroke="none" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="13">${esc(date)}</text>${no?`<text x="100" y="173" fill="${col}" stroke="none" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="12">第${no}回</text>`:''}
   </g></svg>`}
 
 /* ---- 地図 ---- */
@@ -512,7 +513,7 @@ function cardHTML(s,list){const n=list.length,slots=Math.max(10,Math.ceil((n+1)/
   return `<div class="card"><div class="cardh"><b>スタンプカード</b><span>${n?`${n}回 · 初回 ${fmtDate(list[0].ts)}`:'まだスタンプがありません'}</span></div><div class="slots">${h}</div><div id="sdet"></div></div>`}
 function showStampDetail(s,list,i){const v=list[i];if(!v)return;
   document.querySelectorAll('#sheetBody .slot.on').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
-  $('#sdet').innerHTML=`<div class="sdet"><b>第${i+1}回 · ${fmtDate(v.ts)} ${new Date(v.ts).toTimeString().slice(0,5)}</b><div class="meta">${v.manual?'手動記録':'現地で記録（'+fmtD(v.dist)+'）'}${v.photos.length?` · 写真${v.photos.length}枚`:''}</div>
+  $('#sdet').innerHTML=`<div class="sdet"><b>第${i+1}回 · ${fmtDate(v.ts)} ${new Date(v.ts).toTimeString().slice(0,5)}</b><div class="meta">${v.manual||v.dist==null?'記録':'現地で記録（'+fmtD(v.dist)+'）'}${v.photos.length?` · 写真${v.photos.length}枚`:''}</div>
   ${v.memo?`<p style="margin:6px 0 0">${esc(v.memo)}</p>`:''}${v.photos.length?`<div class="pics">${v.photos.map((p,k)=>`<img src="${objURL(p)}" data-k="${k}" alt="記録写真${k+1}">`).join('')}</div>`:''}
   <div class="row"><label class="btn ghost">写真を足す<input type="file" id="addPh" accept="image/*" multiple hidden></label><button class="btn ghost" id="del">この回を消す</button></div></div>`;
   $('#sdet .pics')?.addEventListener('click',e=>{const im=e.target.closest('img');if(im)lightbox(im.src)});
@@ -538,30 +539,25 @@ function openSpot(id,detail){
     body.querySelector('.slots').addEventListener('click',e=>{const b=e.target.closest('.slot.on');if(b)showStampDetail(s,list,+b.dataset.i)})}
   $('#check').addEventListener('click',()=>checkIn(s));
 }
-// 獲得判定の半径。スマホのGPS誤差が数百mになることがあるので、どのスポットも最低2km（spots.json の r がそれより大きければ r）
-const JUDGE_MIN=2000,judgeR=s=>Math.max(s.r||0,JUDGE_MIN);
-async function checkIn(s){
-  const msg=$('#msg'),b=$('#check');b.disabled=true;msg.textContent='現在地を測っています…';
-  const manualBtn=(info)=>{$('#form').innerHTML='<div class="row"><button class="btn ghost" id="again">もう一度測る</button><button class="btn ghost" id="manual">手動で記録する</button></div>'+(info.dist!=null?'<div class="row"><button class="btn ghost" id="seeMe">現在地と登録位置を地図で見る</button></div>':'');
-    $('#manual').onclick=()=>showForm(s,info);$('#again').onclick=()=>checkIn(s);
-    if(info.dist!=null)$('#seeMe').onclick=()=>{closeSheet();go('map');showMe(mePos);map.fitBounds([[mePos.latitude,mePos.longitude],[s.la,s.lo]],{padding:[60,60],maxZoom:16})}};
-  try{const c=await getPos(p=>{msg.textContent=`現在地を測っています…（誤差 約${fmtD(p.accuracy)}）`});showMe(c);const d=dist(c.latitude,c.longitude,s.la,s.lo);
-    const R=judgeR(s);if(d<=R+Math.min(c.accuracy||0,300)){msg.textContent=`到着を確認しました（${fmtD(d)}・誤差 約${fmtD(c.accuracy)}）。写真とひとことを残せます。`;showForm(s,{dist:d,lat:c.latitude,lon:c.longitude,manual:false})}
-    else{msg.innerHTML=`まだ少し遠いようです（登録位置まで約${fmtD(d)}・判定は${fmtD(R)}以内・現在地の誤差 約${fmtD(c.accuracy)}）。<br>${c.accuracy>300?'現在地の精度が低いようです。空の見える場所で「もう一度測る」を押すか、スマホの位置情報の設定で「位置情報の精度を改善（Wi-Fi・Bluetoothスキャン）」をオンにすると改善します。':'現地にいるのに判定されない場合は、スポットの登録位置がずれているかもしれません。下のボタンで地図で確かめられます。'}`;
-      manualBtn({dist:d,lat:c.latitude,lon:c.longitude,manual:true})}
-  }catch(e){msg.textContent=e.message;manualBtn({dist:null,manual:true})}
-  b.disabled=false}
+// スタンプはいつも手動で押す（2026年12月、スマホの現在地が安定しないため現在地での判定をやめた）。
+// 日時は今にしておき、あとから記録するときは変えられる
+function checkIn(s){$('#check').style.display='none';$('#msg').textContent='';showForm(s,{manual:true})}
+const localDT=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
 function showForm(s,info){pendingPhotos=[];
   $('#form').innerHTML=`<label class="f">写真（任意・何枚でも）</label><div class="pics" id="pv"></div><div class="row" style="margin-top:6px"><label class="btn ghost">写真を選ぶ<input type="file" id="ph" accept="image/*" multiple hidden></label></div>
   <label class="f" for="memo">ひとこと（任意）</label><textarea id="memo" maxlength="300" placeholder="ソフトクリームが濃厚だった、など"></textarea>
-  <div class="row"><button class="btn pri" id="save">スタンプを押す</button></div>${info.manual?'<p class="meta">手動記録のスタンプには「記」が付きます。</p>':''}`;
+  <label class="f" for="when">訪れた日時</label><input type="datetime-local" id="when" class="when" value="${localDT(Date.now())}" max="${localDT(Date.now()+864e5)}">
+  <div class="row"><button class="btn pri" id="save">スタンプを押す</button><button class="btn ghost" id="cancelF" style="flex:none">やめる</button></div>`;
+  $('#cancelF').onclick=()=>{$('#form').innerHTML='';$('#check').style.display=''};
   const draw=()=>{$('#pv').innerHTML=pendingPhotos.map((p,k)=>`<span class="pic"><img src="${objURL(p)}" alt="選んだ写真${k+1}"><button data-k="${k}" aria-label="この写真を外す">×</button></span>`).join('')};
   $('#pv').onclick=e=>{const b=e.target.closest('button');if(!b)return;pendingPhotos.splice(+b.dataset.k,1);draw()};
   $('#ph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;$('#save').disabled=true;
     pendingPhotos.push(...(await Promise.all(fs.map(resize))).filter(Boolean));$('#save').disabled=false;draw()};
-  $('#save').onclick=async()=>{const v={id:s.id,ts:Date.now(),memo:$('#memo').value.trim(),photos:pendingPhotos.slice(),...info};
-    try{await putStamp(v)}catch(e){toast('保存できませんでした（写真が多すぎると保存できないことがあります）');return}
-    const no=(stamps.get(s.id)||[]).length;achRefresh(true);syncSoon();closeSheet();drawMarkers();renderBook();renderStat();press(s,v,no)}}
+  $('#save').onclick=async()=>{const w=$('#when').value?new Date($('#when').value).getTime():NaN;const ts=isNaN(w)?Date.now():w;
+    if((stamps.get(s.id)||[]).some(x=>x.ts===ts)){toast('同じ日時のスタンプがもうあります。時刻を少し変えてください');return}
+    const v={id:s.id,ts,memo:$('#memo').value.trim(),photos:pendingPhotos.slice(),...info};
+    let sv;try{sv=await putStamp(v)}catch(e){toast('保存できませんでした（写真が多すぎると保存できないことがあります）');return}
+    const no=(stamps.get(s.id)||[]).findIndex(x=>x.key===sv.key)+1;achRefresh(true);syncSoon();closeSheet();drawMarkers();renderBook();renderStat();press(s,v,no)}}
 function press(s,v,no){const fx=$('#fx');fx.innerHTML=stamp(s,v,no);fx.classList.add('on');if(navigator.vibrate)navigator.vibrate(40);setTimeout(()=>fx.classList.remove('on'),1300)}
 function confirmDel(s,v,i){$('#dlgMsg').textContent=`「${s.n}」の第${i+1}回（${fmtDate(v.ts)}）の記録を、写真・メモごと消しますか？`;$('#dlg').classList.add('on');
   $('#dlgNo').onclick=()=>$('#dlg').classList.remove('on');
